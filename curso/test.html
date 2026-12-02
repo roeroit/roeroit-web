@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test di partenza — Corso di Riccardo</title>
+<style>
+:root {
+  --primary: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff; --primary-soft: #a5b4fc; --sidebar-bg: #0f172a;
+  --success: #10b981; --success-dark: #047857; --success-light: #d1fae5;
+  --danger: #ef4444; --danger-light: #fee2e2; --warn: #f59e0b; --warn-light: #fef3c7;
+  --bg: #f8fafc; --card-bg: #fff; --text: #0f172a; --text-body: #334155; --text-muted: #64748b;
+  --border: #e2e8f0; --radius: 16px;
+  --shadow-lg: 0 10px 25px -5px rgb(15 23 42 / .12), 0 4px 10px -6px rgb(15 23 42 / .1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html[lang="it"] .es, html[lang="es"] .it { display: none !important; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
+  background-image: radial-gradient(circle at 10% 0%, #e0e7ff 0, transparent 40%), radial-gradient(circle at 100% 100%, #dcfce7 0, transparent 35%); background-attachment: fixed; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: #f1f5f9; color: #0f172a; padding: 1px 6px; border-radius: 5px; }
+pre { background: #0f172a; color: #e2e8f0; padding: .8rem 1rem; border-radius: 10px; overflow-x: auto; margin: .7rem 0 0; font-size: .88rem; }
+pre code { background: none; color: inherit; padding: 0; }
+
+/* barra superiore */
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: .8rem 1.4rem; background: var(--sidebar-bg); color: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+.brand small { display: block; font-weight: 500; color: #94a3b8; font-size: .76rem; }
+.lang-selector { display: flex; background: rgb(255 255 255 / .1); border-radius: 99px; padding: 3px; gap: 3px; flex-shrink: 0; }
+.lang-btn { border: 0; background: transparent; padding: 6px 13px; font-size: .84rem; font-weight: 600; border-radius: 99px; cursor: pointer; color: #cbd5e1; font-family: inherit; }
+.lang-btn.active { background: #fff; color: var(--primary-dark); }
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 1.6rem 1.1rem 3rem; }
+.panel { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow: hidden; animation: pop .35s ease; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--primary); color: #fff; border: 0; padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: .98rem; cursor: pointer; text-decoration: none; font-family: inherit; transition: transform .1s, background .15s; }
+.btn:hover { background: var(--primary-dark); }
+.btn:active { transform: scale(.97); }
+.btn.green { background: var(--success); } .btn.green:hover { background: var(--success-dark); }
+.btn.ghost { background: #fff; color: var(--text-body); border: 1px solid var(--border); }
+.btn.ghost:hover { background: #f1f5f9; }
+.btn.big { padding: 15px 30px; font-size: 1.08rem; }
+
+/* intro */
+.hero { background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%); color: #fff; padding: 2.2rem 1.8rem 2rem; text-align: center; position: relative; }
+.hero .mascot { font-size: 4rem; display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+.hero h1 { font-size: 1.85rem; line-height: 1.2; margin: .5rem 0 .4rem; }
+.hero p { color: #e0e7ff; max-width: 520px; margin: 0 auto; }
+.intro-body { padding: 1.6rem 1.8rem 1.9rem; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 1.4rem; }
+.rule { background: var(--primary-light); border-radius: 12px; padding: .85rem 1rem; font-size: .9rem; color: var(--text-body); display: flex; gap: 10px; align-items: flex-start; }
+.rule b { color: var(--text); display: block; }
+.rule .e { font-size: 1.5rem; line-height: 1; }
+.worlds { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; font-size: .84rem; font-weight: 600; border: 1px solid var(--border); background: #fff; }
+.center { text-align: center; }
+.note { font-size: .82rem; color: var(--text-muted); margin-top: .9rem; }
+
+/* domanda */
+.q-head { padding: 1.1rem 1.5rem .9rem; border-bottom: 1px solid var(--border); background: #fcfdff; }
+.q-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: .7rem; }
+.world-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .86rem; padding: 4px 12px; border-radius: 99px; }
+.stats { display: flex; gap: 8px; font-size: .84rem; font-weight: 700; }
+.stat { background: #f1f5f9; padding: 4px 10px; border-radius: 99px; color: var(--text-body); }
+.stat.fire { background: #fff7ed; color: #c2410c; }
+.stat.fire.hot { animation: pulse .6s ease; }
+@keyframes pulse { 50% { transform: scale(1.18); } }
+.track { position: relative; height: 12px; background: #e2e8f0; border-radius: 99px; }
+.track-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--primary-soft), var(--primary), #7c3aed); transition: width .5s ease; }
+.rocket { position: absolute; top: 50%; transform: translate(-50%, -55%); font-size: 1.35rem; transition: left .5s ease; left: 0; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .2)); }
+.q-count { font-size: .8rem; color: var(--text-muted); margin-top: .5rem; display: flex; justify-content: space-between; }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; display: block; }
+.dots i.ok { background: var(--success); } .dots i.ko { background: var(--danger); } .dots i.skip { background: var(--warn); } .dots i.now { background: var(--primary); transform: scale(1.3); }
+
+.q-body { padding: 1.4rem 1.5rem 1.6rem; }
+.diff { font-size: .78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .35rem; }
+.q-text { font-size: 1.22rem; font-weight: 700; line-height: 1.4; color: var(--text); }
+.opts { display: flex; flex-direction: column; gap: 10px; margin-top: 1.2rem; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: .98rem; color: var(--text-body); cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+.opt:hover:not(:disabled) { border-color: var(--primary-soft); background: var(--primary-light); transform: translateX(3px); }
+.opt .k { flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: #f1f5f9; display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: var(--text-muted); }
+.opt.idk { border-style: dashed; color: var(--text-muted); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--success); background: var(--success-light); color: #064e3b; }
+.opt.right .k { background: var(--success); color: #fff; }
+.opt.wrong { border-color: var(--danger); background: var(--danger-light); color: #7f1d1d; animation: shake .35s; }
+.opt.wrong .k { background: var(--danger); color: #fff; }
+.opt.picked-idk { border-color: var(--warn); background: var(--warn-light); }
+.opt.dim { opacity: .5; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.feedback { margin-top: 1.2rem; border-radius: 12px; padding: 1rem 1.1rem; display: none; gap: 12px; align-items: flex-start; animation: pop .3s ease; }
+.feedback.show { display: flex; }
+.feedback.ok { background: var(--success-light); }
+.feedback.ko { background: #fff1f2; }
+.feedback.skip { background: var(--warn-light); }
+.feedback .face { font-size: 2rem; line-height: 1; }
+.feedback b { display: block; font-size: 1.02rem; margin-bottom: 2px; }
+.feedback p { font-size: .92rem; color: var(--text-body); }
+.q-foot { display: flex; justify-content: flex-end; margin-top: 1.1rem; }
+.kbd-hint { font-size: .76rem; color: var(--text-muted); margin-top: .9rem; text-align: center; }
+
+/* passaggio di mondo */
+.world-break { padding: 2.4rem 1.6rem; text-align: center; }
+.world-break .wb-ico { font-size: 4rem; animation: bob 2.4s ease-in-out infinite; display: inline-block; }
+.world-break h2 { font-size: 1.5rem; margin: .5rem 0 .3rem; }
+.world-break p { color: var(--text-muted); margin-bottom: 1.3rem; }
+.mini-score { display: inline-flex; gap: 6px; margin-bottom: 1.4rem; font-size: 1.6rem; }
+
+/* risultati */
+.res-hero { background: linear-gradient(135deg, #0f172a 0%, #312e81 100%); color: #fff; padding: 2.2rem 1.6rem 1.8rem; text-align: center; }
+.badge { width: 112px; height: 112px; border-radius: 50%; margin: 0 auto .8rem; display: grid; place-items: center; font-size: 3.4rem; background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b); box-shadow: 0 0 0 6px rgb(255 255 255 / .12), 0 0 40px rgb(251 191 36 / .5); animation: spin-in .8s cubic-bezier(.2,1.4,.4,1); }
+@keyframes spin-in { from { transform: scale(0) rotate(-200deg); } to { transform: none; } }
+.res-hero .profile { font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; color: #a5b4fc; font-weight: 700; }
+.res-hero h2 { font-size: 1.8rem; margin: .2rem 0 .4rem; }
+.res-hero p { color: #c7d2fe; max-width: 520px; margin: 0 auto; }
+.score-big { font-size: 1rem; margin-top: .9rem; color: #e0e7ff; }
+.score-big strong { font-size: 1.6rem; color: #fff; }
+.res-body { padding: 1.6rem 1.6rem 1.8rem; }
+.res-body h3 { font-size: 1.05rem; margin-bottom: .8rem; }
+.bars { display: flex; flex-direction: column; gap: 11px; margin-bottom: 1.6rem; }
+.bar-row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 10px; align-items: center; font-size: .9rem; font-weight: 600; }
+.bar { height: 14px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+.bar-row .pct { text-align: right; color: var(--text-muted); }
+.reco { border: 2px solid var(--primary); background: var(--primary-light); border-radius: 14px; padding: 1.1rem 1.2rem; display: flex; gap: 14px; align-items: center; margin-bottom: 1.3rem; flex-wrap: wrap; }
+.reco .e { font-size: 2.4rem; }
+.reco .txt { flex: 1 1 260px; }
+.reco .txt small { font-weight: 700; color: var(--primary-dark); text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; }
+.reco .txt b { display: block; font-size: 1.15rem; }
+.reco .txt p { font-size: .9rem; color: var(--text-body); }
+.tips { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.4rem; }
+.tips li { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: .7rem .9rem; font-size: .9rem; color: var(--text-body); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+details.review { margin-top: 1.5rem; border: 1px solid var(--border); border-radius: 12px; }
+details.review summary { cursor: pointer; padding: .85rem 1rem; font-weight: 700; font-size: .94rem; }
+.rev-list { padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: 8px; }
+.rev { font-size: .87rem; padding: .6rem .8rem; border-radius: 8px; border-left: 4px solid; background: #f8fafc; }
+.rev.ok { border-color: var(--success); } .rev.ko { border-color: var(--danger); } .rev.skip { border-color: var(--warn); }
+.rev small { display: block; color: var(--text-muted); margin-top: 2px; }
+
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: .9rem; font-weight: 600; transition: transform .3s, opacity .3s; z-index: 50; opacity: 0; pointer-events: none; }
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.confetti { position: fixed; top: -12px; width: 10px; height: 14px; z-index: 40; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .7; } }
+
+@media (max-width: 600px) {
+  .top { padding: .7rem .9rem; } .brand small { display: none; }
+  .hero h1 { font-size: 1.5rem; } .intro-body, .q-body, .res-body { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .q-head { padding: 1rem 1.1rem .8rem; }
+  .q-text { font-size: 1.08rem; }
+  .bar-row { grid-template-columns: 1fr 46px; } .bar-row .bar { grid-column: 1 / -1; grid-row: 2; }
+  .actions .btn { flex: 1 1 100%; }
+  .kbd-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span style="font-size:1.5rem">🧭</span>
+    <div><span class="it">Test di partenza</span><span class="es">Test de partida</span>
+      <small><span class="it">Corso Web di Riccardo</span><span class="es">Curso Web de Ricardo</span></small></div>
+  </div>
+  <div class="lang-selector">
+    <button type="button" class="lang-btn" data-lang="it">🇮🇹 Italiano</button>
+    <button type="button" class="lang-btn" data-lang="es">🇪🇸 Español</button>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<div id="toast" role="status"></div>
+
+<script>
+/* ================== DATI ================== */
+const WORLDS = [
+  { id: 'web',  icon: '🌍', color: '#0ea5e9', it: 'Il Mondo del Web',     es: 'El Mundo de la Web' },
+  { id: 'html', icon: '🧱', color: '#f97316', it: 'HTML',                 es: 'HTML' },
+  { id: 'css',  icon: '🎨', color: '#ec4899', it: 'CSS & Layout',         es: 'CSS & Maquetación' },
+  { id: 'js',   icon: '⚡', color: '#d97706', it: 'JavaScript',           es: 'JavaScript' },
+  { id: 'back', icon: '🖥️', color: '#059669', it: 'Backend & Dati',       es: 'Backend & Datos' }
+];
+const DIFF = [null,
+  { it: '🟢 Facile', es: '🟢 Fácil' },
+  { it: '🟡 Media', es: '🟡 Media' },
+  { it: '🟠 Un po\' tosta', es: '🟠 Un poco difícil' },
+  { it: '🔴 Da boss', es: '🔴 Nivel jefe' }];
+
+const Q = [
+  /* ---- WEB ---- */
+  { w: 'web', d: 1, ok: 0,
+    q: { it: 'Cos\'è un <b>browser</b>?', es: '¿Qué es un <b>navegador</b> (browser)?' },
+    o: [{ it: 'Il programma che usi per vedere i siti (Chrome, Firefox, Safari…)', es: 'El programa que usás para ver sitios (Chrome, Firefox, Safari…)' },
+        { it: 'Un tipo di computer molto potente', es: 'Un tipo de computadora muy potente' },
+        { it: 'Il cavo che porta Internet a casa', es: 'El cable que trae Internet a tu casa' },
+        { it: 'Un linguaggio per programmare', es: 'Un lenguaje para programar' }],
+    why: { it: 'Il browser è la "finestra" sul web: riceve i file del sito e li trasforma in una pagina che puoi vedere.', es: 'El navegador es la "ventana" a la web: recibe los archivos del sitio y los convierte en una página que podés ver.' } },
+  { w: 'web', d: 1, ok: 1,
+    q: { it: 'In <code>www.roeroit.it</code>, cos\'è <b>roeroit.it</b>?', es: 'En <code>www.roeroit.it</code>, ¿qué es <b>roeroit.it</b>?' },
+    o: [{ it: 'La password del sito', es: 'La contraseña del sitio' },
+        { it: 'Il dominio: il nome/indirizzo del sito', es: 'El dominio: el nombre/dirección del sitio' },
+        { it: 'Il computer dove si trova il sito', es: 'La computadora donde está el sitio' },
+        { it: 'Il codice HTML della home', es: 'El código HTML de la portada' }],
+    why: { it: 'Il dominio è come l\'indirizzo di casa: facile da ricordare per le persone, al posto di un numero (IP).', es: 'El dominio es como la dirección de una casa: fácil de recordar para las personas, en lugar de un número (IP).' } },
+  { w: 'web', d: 2, ok: 2,
+    q: { it: 'Cos\'è l\'<b>hosting</b>?', es: '¿Qué es el <b>hosting</b>?' },
+    o: [{ it: 'Un programma per disegnare il sito', es: 'Un programa para dibujar el sitio' },
+        { it: 'L\'elenco di tutti i siti del mondo', es: 'La lista de todos los sitios del mundo' },
+        { it: 'Il servizio/computer dove "vivono" i file del sito, acceso 24 ore', es: 'El servicio/computadora donde "viven" los archivos del sitio, prendido 24 horas' },
+        { it: 'Un antivirus per siti web', es: 'Un antivirus para sitios web' }],
+    why: { it: 'Dominio = indirizzo, hosting = la casa. Senza hosting il dominio non porta da nessuna parte.', es: 'Dominio = dirección, hosting = la casa. Sin hosting el dominio no lleva a ningún lado.' } },
+  { w: 'web', d: 3, ok: 3,
+    q: { it: 'Cosa cambia tra <code>http://</code> e <code>https://</code>?', es: '¿Qué cambia entre <code>http://</code> y <code>https://</code>?' },
+    o: [{ it: 'HTTPS è più veloce perché salta il server', es: 'HTTPS es más rápido porque se saltea el servidor' },
+        { it: 'HTTPS funziona solo sul cellulare', es: 'HTTPS funciona solo en el celular' },
+        { it: 'Niente, è solo una moda', es: 'Nada, es solo una moda' },
+        { it: 'La "S" è di "sicuro": i dati viaggiano cifrati (il lucchetto 🔒)', es: 'La "S" es de "seguro": los datos viajan cifrados (el candadito 🔒)' }],
+    why: { it: 'Con HTTPS nessuno in mezzo può leggere cosa mandi (password, dati della carta…). Oggi è obbligatorio.', es: 'Con HTTPS nadie en el medio puede leer lo que mandás (contraseñas, datos de la tarjeta…). Hoy es obligatorio.' } },
+
+  /* ---- HTML ---- */
+  { w: 'html', d: 1, ok: 0,
+    q: { it: 'A cosa serve l\'<b>HTML</b>?', es: '¿Para qué sirve el <b>HTML</b>?' },
+    o: [{ it: 'A dare struttura e contenuto: titoli, testi, immagini, link', es: 'Para dar estructura y contenido: títulos, textos, imágenes, links' },
+        { it: 'A scegliere colori e font', es: 'Para elegir colores y tipografías' },
+        { it: 'A fare calcoli e animazioni', es: 'Para hacer cálculos y animaciones' },
+        { it: 'A salvare i dati in un database', es: 'Para guardar datos en una base de datos' }],
+    why: { it: 'HTML = lo scheletro. CSS = il vestito. JavaScript = i muscoli che lo fanno muovere.', es: 'HTML = el esqueleto. CSS = la ropa. JavaScript = los músculos que lo hacen moverse.' } },
+  { w: 'html', d: 2, ok: 2,
+    q: { it: 'Quale tag crea un <b>link</b> cliccabile?', es: '¿Qué etiqueta crea un <b>link</b> clickeable?' },
+    o: [{ it: '<code>&lt;link&gt;</code>', es: '<code>&lt;link&gt;</code>' },
+        { it: '<code>&lt;url&gt;</code>', es: '<code>&lt;url&gt;</code>' },
+        { it: '<code>&lt;a href="..."&gt;</code>', es: '<code>&lt;a href="..."&gt;</code>' },
+        { it: '<code>&lt;click&gt;</code>', es: '<code>&lt;click&gt;</code>' }],
+    why: { it: '<code>&lt;a&gt;</code> sta per "anchor" (àncora). Il trabocchetto: <code>&lt;link&gt;</code> esiste, ma serve per collegare il CSS!', es: '<code>&lt;a&gt;</code> viene de "anchor" (ancla). La trampa: <code>&lt;link&gt;</code> existe, ¡pero sirve para conectar el CSS!' } },
+  { w: 'html', d: 2, ok: 1,
+    q: { it: 'In <code>&lt;img src="pizza.jpg" alt="Pizza margherita"&gt;</code>, a cosa serve <b>alt</b>?', es: 'En <code>&lt;img src="pizza.jpg" alt="Pizza margherita"&gt;</code>, ¿para qué sirve <b>alt</b>?' },
+    o: [{ it: 'Cambia l\'altezza dell\'immagine', es: 'Cambia la altura de la imagen' },
+        { it: 'È il testo alternativo: per chi non vede e se l\'immagine non si carica', es: 'Es el texto alternativo: para quien no ve y si la imagen no carga' },
+        { it: 'Mette l\'immagine in alto', es: 'Pone la imagen arriba' },
+        { it: 'Rende l\'immagine cliccabile', es: 'Hace que la imagen se pueda clickear' }],
+    why: { it: 'I lettori di schermo leggono l\'alt ad alta voce, e anche Google lo usa per capire l\'immagine.', es: 'Los lectores de pantalla leen el alt en voz alta, y Google también lo usa para entender la imagen.' } },
+  { w: 'html', d: 3, ok: 3,
+    q: { it: 'Qual è il tag <b>semantico</b> giusto per il menu di navigazione?', es: '¿Cuál es la etiqueta <b>semántica</b> correcta para el menú de navegación?' },
+    o: [{ it: '<code>&lt;menu-bar&gt;</code>', es: '<code>&lt;menu-bar&gt;</code>' },
+        { it: '<code>&lt;navigation&gt;</code>', es: '<code>&lt;navigation&gt;</code>' },
+        { it: '<code>&lt;links&gt;</code>', es: '<code>&lt;links&gt;</code>' },
+        { it: '<code>&lt;nav&gt;</code>', es: '<code>&lt;nav&gt;</code>' }],
+    why: { it: 'I tag semantici (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>) dicono al browser e a Google cosa c\'è in ogni parte.', es: 'Las etiquetas semánticas (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>) le dicen al navegador y a Google qué hay en cada parte.' } },
+
+  /* ---- CSS ---- */
+  { w: 'css', d: 1, ok: 1,
+    q: { it: 'Come scrivi in CSS "testo rosso"?', es: '¿Cómo escribís en CSS "texto rojo"?' },
+    o: [{ it: '<code>text-color: red;</code>', es: '<code>text-color: red;</code>' },
+        { it: '<code>color: red;</code>', es: '<code>color: red;</code>' },
+        { it: '<code>font: red;</code>', es: '<code>font: red;</code>' },
+        { it: '<code>background: red;</code>', es: '<code>background: red;</code>' }],
+    why: { it: 'In CSS il colore del testo si chiama solo <code>color</code>. <code>background</code> colora lo sfondo.', es: 'En CSS el color del texto se llama solo <code>color</code>. <code>background</code> pinta el fondo.' } },
+  { w: 'css', d: 2, ok: 0,
+    q: { it: '<b>Box model</b>: qual è l\'ordine dall\'interno verso l\'esterno?', es: '<b>Box model</b>: ¿cuál es el orden de adentro hacia afuera?' },
+    o: [{ it: 'Contenuto → padding → border → margin', es: 'Contenido → padding → border → margin' },
+        { it: 'Margin → border → padding → contenuto', es: 'Margin → border → padding → contenido' },
+        { it: 'Contenuto → margin → border → padding', es: 'Contenido → margin → border → padding' },
+        { it: 'Padding → contenuto → margin → border', es: 'Padding → contenido → margin → border' }],
+    why: { it: 'Pensa a un quadro: il disegno, il passe-partout (padding), la cornice (border) e lo spazio sul muro (margin).', es: 'Pensá en un cuadro: el dibujo, el paspartú (padding), el marco (border) y el espacio en la pared (margin).' } },
+  { w: 'css', d: 3, ok: 2,
+    q: { it: 'Cosa fa questo CSS su un contenitore?<pre><code>display: flex;\njustify-content: center;</code></pre>', es: '¿Qué hace este CSS en un contenedor?<pre><code>display: flex;\njustify-content: center;</code></pre>' },
+    o: [{ it: 'Ingrandisce tutto il testo', es: 'Agranda todo el texto' },
+        { it: 'Nasconde gli elementi figli', es: 'Oculta los elementos hijos' },
+        { it: 'Mette i figli in fila e li centra in orizzontale', es: 'Pone los hijos en fila y los centra horizontalmente' },
+        { it: 'Centra solo il testo, non le immagini', es: 'Centra solo el texto, no las imágenes' }],
+    why: { it: 'Flexbox mette gli elementi in riga; <code>justify-content</code> li distribuisce sull\'asse principale (orizzontale).', es: 'Flexbox pone los elementos en fila; <code>justify-content</code> los reparte sobre el eje principal (horizontal).' } },
+  { w: 'css', d: 4, ok: 3,
+    q: { it: 'Quando si applicano queste regole?<pre><code>@media (max-width: 600px) {\n  .menu { display: none; }\n}</code></pre>', es: '¿Cuándo se aplican estas reglas?<pre><code>@media (max-width: 600px) {\n  .menu { display: none; }\n}</code></pre>' },
+    o: [{ it: 'Sempre, su tutti gli schermi', es: 'Siempre, en todas las pantallas' },
+        { it: 'Solo quando stampi la pagina', es: 'Solo cuando imprimís la página' },
+        { it: 'Solo su schermi più larghi di 600px', es: 'Solo en pantallas de más de 600px' },
+        { it: 'Solo su schermi fino a 600px (tipo cellulari)', es: 'Solo en pantallas de hasta 600px (tipo celulares)' }],
+    why: { it: 'Le media query sono il segreto del responsive: "se lo schermo è piccolo, fai così".', es: 'Las media queries son el secreto del responsive: "si la pantalla es chica, hacé esto".' } },
+
+  /* ---- JS ---- */
+  { w: 'js', d: 1, ok: 2,
+    q: { it: 'A cosa serve <b>JavaScript</b> in una pagina?', es: '¿Para qué sirve <b>JavaScript</b> en una página?' },
+    o: [{ it: 'A scegliere i font', es: 'Para elegir tipografías' },
+        { it: 'A comprare il dominio', es: 'Para comprar el dominio' },
+        { it: 'A renderla interattiva: reagire ai click, cambiare cose, calcolare', es: 'Para hacerla interactiva: reaccionar a clics, cambiar cosas, calcular' },
+        { it: 'È solo un altro nome di Java', es: 'Es solo otro nombre de Java' }],
+    why: { it: 'E no, JavaScript e Java non c\'entrano niente: come "auto" e "autostrada" 😄', es: 'Y no, JavaScript y Java no tienen nada que ver: como "auto" y "autopista" 😄' } },
+  { w: 'js', d: 2, ok: 0,
+    q: { it: 'Come fai succedere qualcosa quando clicchi un bottone?', es: '¿Cómo hacés que pase algo cuando clickeás un botón?' },
+    o: [{ it: '<code>boton.addEventListener(\'click\', fai)</code>', es: '<code>boton.addEventListener(\'click\', hacer)</code>' },
+        { it: '<code>boton.style = \'click\'</code>', es: '<code>boton.style = \'click\'</code>' },
+        { it: '<code>&lt;button click="si"&gt;</code>', es: '<code>&lt;button click="si"&gt;</code>' },
+        { it: '<code>if (click) { … }</code> e basta', es: '<code>if (click) { … }</code> y listo' }],
+    why: { it: '<code>addEventListener</code> "mette un orecchio" sul bottone: quando arriva il click, esegue la tua funzione.', es: '<code>addEventListener</code> "le pone una oreja" al botón: cuando llega el clic, ejecuta tu función.' } },
+  { w: 'js', d: 3, ok: 1,
+    q: { it: 'Trabocchetto! Cosa dà <code>"5" + 2</code> in JavaScript?', es: '¡Trampa! ¿Qué da <code>"5" + 2</code> en JavaScript?' },
+    o: [{ it: '<code>7</code>', es: '<code>7</code>' },
+        { it: '<code>"52"</code>', es: '<code>"52"</code>' },
+        { it: 'Un errore', es: 'Un error' },
+        { it: '<code>"7"</code>', es: '<code>"7"</code>' }],
+    why: { it: '"5" è un testo: il + incolla i testi invece di sommare. Per questo nei form si usa <code>Number()</code>.', es: '"5" es un texto: el + pega los textos en vez de sumar. Por eso en los formularios se usa <code>Number()</code>.' } },
+  { w: 'js', d: 4, ok: 3,
+    q: { it: 'Cosa restituisce <code>document.querySelector(\'.box\')</code>?', es: '¿Qué devuelve <code>document.querySelector(\'.box\')</code>?' },
+    o: [{ it: 'Tutti gli elementi con classe "box"', es: 'Todos los elementos con clase "box"' },
+        { it: 'Il CSS della classe "box"', es: 'El CSS de la clase "box"' },
+        { it: 'Un nuovo elemento "box" vuoto', es: 'Un elemento "box" nuevo y vacío' },
+        { it: 'Il primo elemento della pagina con classe "box"', es: 'El primer elemento de la página con clase "box"' }],
+    why: { it: 'Solo il primo! Per prenderli tutti c\'è <code>querySelectorAll</code>.', es: '¡Solo el primero! Para traerlos todos está <code>querySelectorAll</code>.' } },
+
+  /* ---- BACKEND ---- */
+  { w: 'back', d: 1, ok: 1,
+    q: { it: 'Dove va messa la <b>password del database</b>?', es: '¿Dónde va la <b>contraseña de la base de datos</b>?' },
+    o: [{ it: 'Nel JavaScript della pagina, così è comoda', es: 'En el JavaScript de la página, así queda a mano' },
+        { it: 'Solo sul server (backend), mai nel codice che arriva al browser', es: 'Solo en el servidor (backend), nunca en el código que llega al navegador' },
+        { it: 'In un commento HTML nascosto', es: 'En un comentario HTML escondido' },
+        { it: 'Nel nome dell\'immagine del logo', es: 'En el nombre de la imagen del logo' }],
+    why: { it: 'Tutto quello che arriva al browser si può leggere con F12. I segreti restano in cucina (il server)!', es: 'Todo lo que llega al navegador se puede leer con F12. ¡Los secretos se quedan en la cocina (el servidor)!' } },
+  { w: 'back', d: 2, ok: 2,
+    q: { it: 'Il server risponde <b>404</b>. Cosa vuol dire?', es: 'El servidor responde <b>404</b>. ¿Qué significa?' },
+    o: [{ it: 'Tutto perfetto', es: 'Todo perfecto' },
+        { it: 'Il server è esploso 💥', es: 'El servidor explotó 💥' },
+        { it: 'Non trovato: quella pagina o quel dato non esiste', es: 'No encontrado: esa página o ese dato no existe' },
+        { it: 'Devi aspettare 404 secondi', es: 'Tenés que esperar 404 segundos' }],
+    why: { it: '200 = ok, 404 = non trovato, 500 = errore del server (quello sì che è "esploso" 😅).', es: '200 = ok, 404 = no encontrado, 500 = error del servidor (ese sí que "explotó" 😅).' } },
+  { w: 'back', d: 3, ok: 0,
+    q: { it: 'Cosa fa questa query SQL?<pre><code>SELECT * FROM clienti WHERE citta = \'Alba\';</code></pre>', es: '¿Qué hace esta consulta SQL?<pre><code>SELECT * FROM clienti WHERE citta = \'Alba\';</code></pre>' },
+    o: [{ it: 'Mostra tutti i clienti di Alba', es: 'Muestra todos los clientes de Alba' },
+        { it: 'Cancella i clienti di Alba', es: 'Borra los clientes de Alba' },
+        { it: 'Sposta tutti i clienti ad Alba', es: 'Muda a todos los clientes a Alba' },
+        { it: 'Crea una nuova tabella "Alba"', es: 'Crea una tabla nueva "Alba"' }],
+    why: { it: '<code>SELECT</code> legge, <code>*</code> = tutte le colonne, <code>WHERE</code> = il filtro. Leggere non cambia niente.', es: '<code>SELECT</code> lee, <code>*</code> = todas las columnas, <code>WHERE</code> = el filtro. Leer no cambia nada.' } },
+  { w: 'back', d: 4, ok: 3,
+    q: { it: 'Il form controlla già i dati nel browser. Perché il server deve <b>ricontrollarli</b>?', es: 'El formulario ya controla los datos en el navegador. ¿Por qué el servidor los tiene que <b>volver a controlar</b>?' },
+    o: [{ it: 'Non serve, è tempo perso', es: 'No hace falta, es tiempo perdido' },
+        { it: 'Perché il server è più veloce', es: 'Porque el servidor es más rápido' },
+        { it: 'Solo per gli utenti che usano il cellulare', es: 'Solo para los usuarios que usan el celular' },
+        { it: 'Perché chiunque può saltare i controlli del browser e mandare dati falsi', es: 'Porque cualquiera puede saltear los controles del navegador y mandar datos truchos' }],
+    why: { it: 'Il controllo nel browser è per la comodità dell\'utente; quello nel server è per la sicurezza. Servono tutti e due.', es: 'El control en el navegador es para la comodidad del usuario; el del servidor es para la seguridad. Hacen falta los dos.' } }
+];
+
+const CHEER_OK = [
+  { it: 'Bravissimo! 🔥', es: '¡Bien ahí! 🔥' }, { it: 'Centrato! 🎯', es: '¡En el blanco! 🎯' },
+  { it: 'Che crack! 💪', es: '¡Qué crack! 💪' }, { it: 'Perfetto! ✨', es: '¡Perfecto! ✨' },
+  { it: 'Lo sapevi! 😎', es: '¡Lo sabías! 😎' }, { it: 'Esatto! 🚀', es: '¡Exacto! 🚀' }];
+const CHEER_KO = [
+  { it: 'Quasi! Ecco come funziona:', es: '¡Casi! Así funciona:' },
+  { it: 'Nessun problema, lo vedremo nel corso 😉', es: 'No pasa nada, lo vemos en el curso 😉' },
+  { it: 'Ops! Adesso lo sai però 💡', es: '¡Uy! Pero ahora ya lo sabés 💡' },
+  { it: 'Ci sta! Si impara così 🙌', es: '¡Está bien! Así se aprende 🙌' }];
+const FACES_OK = ['🤩', '😎', '🥳', '💪', '🔥'];
+const FACES_KO = ['🤔', '😅', '🙃', '💡'];
+
+const LEVELS = [
+  { n: 1, file: 'index.html',   icon: '👨‍💻', it: 'Livello 1: Fondamenti del Web', es: 'Nivel 1: Fundamentos de la Web',
+    why: { it: 'Partiamo dalle basi, con calma: come funziona Internet, HTML e CSS. È il trampolino per tutto il resto.', es: 'Arrancamos por las bases, con calma: cómo funciona Internet, HTML y CSS. Es el trampolín para todo lo demás.' } },
+  { n: 2, file: 'modulo2.html', icon: '🚀', it: 'Livello 2: Layout & Siti Reali', es: 'Nivel 2: Maquetación & Sitios Reales',
+    why: { it: 'Le basi le hai! Ora impariamo a impaginare come i professionisti: Flexbox, Grid e siti che stanno bene sul cellulare.', es: '¡Las bases las tenés! Ahora aprendemos a maquetar como los profesionales: Flexbox, Grid y sitios que se ven bien en el celular.' } },
+  { n: 3, file: 'modulo3.html', icon: '⚡', it: 'Livello 3: JavaScript & Backend', es: 'Nivel 3: JavaScript & Backend',
+    why: { it: 'HTML e CSS sono roba tua. È il momento di dare vita alle pagine con JavaScript e scoprire cosa succede nel server.', es: 'HTML y CSS ya son lo tuyo. Es momento de darle vida a las páginas con JavaScript y descubrir qué pasa en el servidor.' } },
+  { n: 4, file: 'modulo4.html', icon: '🌐', it: 'Livello 4: Progetto Finale', es: 'Nivel 4: Proyecto Final',
+    why: { it: 'Sai già parecchio! Passiamo al progetto vero: costruire, pubblicare e lavorare con clienti reali.', es: '¡Ya sabés bastante! Pasamos al proyecto en serio: construir, publicar y trabajar con clientes reales.' } }
+];
+
+const PROFILES = [
+  { min: 0,  icon: '🌱', it: 'Il Seme Curioso',      es: 'La Semilla Curiosa',
+    txt: { it: 'Tutto da scoprire, ed è la parte più bella! Ogni grande sviluppatore ha iniziato esattamente da qui.', es: '¡Todo por descubrir, y eso es lo más lindo! Todo gran desarrollador empezó exactamente acá.' } },
+  { min: 30, icon: '🧭', it: 'L\'Esploratore',       es: 'El Explorador',
+    txt: { it: 'Hai già un\'idea di come funziona il web. Con un po\' di pratica le basi diventano solide come roccia.', es: 'Ya tenés una idea de cómo funciona la web. Con un poco de práctica las bases quedan firmes como una roca.' } },
+  { min: 55, icon: '🛠️', it: 'Il Costruttore',      es: 'El Constructor',
+    txt: { it: 'Le fondamenta ci sono! Ora si tratta di costruire cose vere e far muovere le pagine.', es: '¡Los cimientos están! Ahora se trata de construir cosas reales y hacer que las páginas se muevan.' } },
+  { min: 80, icon: '🧙', it: 'Il Mago del Codice',  es: 'El Mago del Código',
+    txt: { it: 'Wow, sai davvero tanto! Il corso ti servirà per rifinire e lanciarti su progetti reali.', es: '¡Guau, sabés un montón! El curso te va a servir para pulir y lanzarte a proyectos reales.' } }
+];
+
+/* ================== STATO ================== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+};
+let LANG = store.get('riccardo_lang_v2', 'it');
+if (LANG !== 'it' && LANG !== 'es') LANG = 'it';
+const tr = o => (o ? o[LANG] : '');
+const T = (it, es) => (LANG === 'es' ? es : it);
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+let S = null;          // partita in corso
+let view = 'intro';    // intro | q | break | result
+const saved = store.get('riccardo_test_v1', null);
+if (saved && saved.finished) { S = saved; view = 'result'; }
+else if (saved && saved.order) { S = saved; view = 'q'; }
+
+function newGame() {
+  // ordine: per mondo, dalla più facile alla più difficile; opzioni mescolate
+  const order = [];
+  WORLDS.forEach(w => Q.forEach((q, i) => { if (q.w === w.id) order.push(i); }));
+  const shuffles = Q.map(q => shuffle(q.o.map((_, i) => i)));
+  S = { order, shuffles, pos: 0, answers: {}, streak: 0, best: 0, xp: 0, finished: false, started: Date.now() };
+  persist();
+}
+function persist() { store.set('riccardo_test_v1', S); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ================== RENDER ================== */
+function render() {
+  document.documentElement.lang = LANG;
+  document.title = T('Test di partenza — Corso di Riccardo', 'Test de partida — Curso de Ricardo');
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
+  if (view === 'intro') renderIntro();
+  else if (view === 'q') renderQuestion();
+  else if (view === 'break') renderBreak();
+  else renderResult();
+}
+
+function renderIntro() {
+  app.innerHTML = `
+  <section class="panel">
+    <div class="hero">
+      <div class="mascot">🦉</div>
+      <h1>${T('Ciao Riccardo! Pronto per il viaggio?', '¡Hola Ricardo! ¿Listo para el viaje?')}</h1>
+      <p>${T('Prima di partire facciamo un giochino: 20 domande per capire cosa sai già, così il corso parte dal punto giusto per te.', 'Antes de arrancar hacemos un jueguito: 20 preguntas para ver qué ya sabés, así el curso empieza en el punto justo para vos.')}</p>
+    </div>
+    <div class="intro-body">
+      <div class="rules">
+        <div class="rule"><span class="e">😌</span><div><b>${T('Non è un esame', 'No es un examen')}</b>${T('Nessun voto. Serve solo a orientarci.', 'No hay nota. Sirve solo para orientarnos.')}</div></div>
+        <div class="rule"><span class="e">🤷</span><div><b>${T('"Non lo so" vale!', '¡"No sé" vale!')}</b>${T('Meglio sincero che tirare a caso.', 'Mejor sincero que tirar al azar.')}</div></div>
+        <div class="rule"><span class="e">⏱️</span><div><b>${T('Circa 10 minuti', 'Unos 10 minutos')}</b>${T('Niente cronometro, vai tranquillo.', 'Sin cronómetro, andá tranquilo.')}</div></div>
+      </div>
+      <p class="center" style="font-weight:700;margin-bottom:.6rem">${T('Attraverserai 5 mondi, dal più facile al più tosto:', 'Vas a cruzar 5 mundos, del más fácil al más difícil:')}</p>
+      <div class="worlds">${WORLDS.map(w => `<span class="chip" style="border-color:${w.color}55"><span>${w.icon}</span>${tr(w)}</span>`).join('')}</div>
+      <div class="center">
+        <button class="btn big" id="start">${T('Iniziamo! 🚀', '¡Arrancamos! 🚀')}</button>
+        <p class="note">${T('Puoi cambiare lingua quando vuoi, in alto a destra.', 'Podés cambiar de idioma cuando quieras, arriba a la derecha.')}</p>
+      </div>
+    </div>
+  </section>`;
+  $('#start').onclick = () => { newGame(); view = 'q'; render(); };
+}
+
+function worldOf(qi) { return WORLDS.find(w => w.id === Q[qi].w); }
+
+function renderQuestion() {
+  const qi = S.order[S.pos], q = Q[qi], w = worldOf(qi);
+  const ans = S.answers[qi];
+  const total = S.order.length;
+  const pct = (S.pos / total) * 100;
+  const optOrder = S.shuffles[qi];
+  const letters = ['A', 'B', 'C', 'D'];
+  const dots = S.order.map((x, k) => {
+    const a = S.answers[x];
+    const cls = k === S.pos && !a ? 'now' : a ? (a.r === 'ok' ? 'ok' : a.r === 'ko' ? 'ko' : 'skip') : '';
+    return `<i class="${cls}"></i>`;
+  }).join('');
+
+  app.innerHTML = `
+  <section class="panel" id="qpanel">
+    <div class="q-head">
+      <div class="q-meta">
+        <span class="world-tag" style="background:${w.color}1a;color:${w.color}">${w.icon} ${tr(w)}</span>
+        <div class="stats">
+          <span class="stat fire" id="streak">🔥 ${S.streak}</span>
+          <span class="stat">⭐ ${S.xp} XP</span>
+        </div>
+      </div>
+      <div class="track"><div class="track-fill" style="width:${pct}%"></div><span class="rocket" style="left:${Math.max(2, pct)}%">🚀</span></div>
+      <div class="q-count"><span>${T('Domanda', 'Pregunta')} ${S.pos + 1} / ${total}</span><span class="dots">${dots}</span></div>
+    </div>
+    <div class="q-body">
+      <div class="diff">${tr(DIFF[q.d])}</div>
+      <div class="q-text">${tr(q.q)}</div>
+      <div class="opts" role="group">
+        ${optOrder.map((oi, k) => `<button class="opt" data-oi="${oi}"><span class="k">${letters[k]}</span><span>${tr(q.o[oi])}</span></button>`).join('')}
+        <button class="opt idk" data-oi="-1"><span class="k">?</span><span>${T('Non lo so ancora 🤷', 'Todavía no lo sé 🤷')}</span></button>
+      </div>
+      <div class="feedback" id="fb"></div>
+      <div class="q-foot" id="qfoot"></div>
+      <p class="kbd-hint">${T('Suggerimento: puoi usare i tasti A B C D (o ?) e Invio', 'Tip: podés usar las teclas A B C D (o ?) y Enter')}</p>
+    </div>
+  </section>`;
+
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(Number(b.dataset.oi)));
+  if (ans) showAnswered(ans, false);
+}
+
+function answer(oi) {
+  const qi = S.order[S.pos], q = Q[qi];
+  if (S.answers[qi]) return;
+  const r = oi === -1 ? 'skip' : oi === q.ok ? 'ok' : 'ko';
+  let gained = 0;
+  if (r === 'ok') { S.streak++; S.best = Math.max(S.best, S.streak); gained = 10 * q.d + (S.streak >= 3 ? 5 : 0); S.xp += gained; }
+  else { S.streak = 0; if (r === 'skip') { gained = 1; S.xp += 1; } }
+  const a = { oi, r, cheer: r === 'ok' ? pick(CHEER_OK) : pick(CHEER_KO), face: r === 'ok' ? pick(FACES_OK) : r === 'skip' ? '👍' : pick(FACES_KO), gained };
+  S.answers[qi] = a;
+  persist();
+  showAnswered(a, true);
+}
+
+function showAnswered(a, fresh) {
+  const qi = S.order[S.pos], q = Q[qi];
+  app.querySelectorAll('.opt').forEach(b => {
+    const oi = Number(b.dataset.oi);
+    b.disabled = true;
+    if (oi === q.ok) b.classList.add('right');
+    else if (oi === a.oi && a.r === 'ko') b.classList.add('wrong');
+    else if (oi === -1 && a.r === 'skip') b.classList.add('picked-idk');
+    else b.classList.add('dim');
+  });
+  const fb = $('#fb');
+  fb.className = 'feedback show ' + a.r;
+  const title = a.r === 'skip' ? T('Onesto! Vale più di un tiro a caso', '¡Sincero! Vale más que tirar al azar') : tr(a.cheer);
+  const xp = a.gained ? ` <span style="font-weight:700;color:var(--primary-dark)">+${a.gained} XP</span>` : '';
+  fb.innerHTML = `<span class="face">${a.face}</span><div><b>${title}${xp}</b><p>${tr(q.why)}</p></div>`;
+  if (fresh && a.r === 'ok') { const s = $('#streak'); s.classList.add('hot'); if (S.streak >= 3) toast(T(`🔥 ${S.streak} di fila! Sei in fiamme!`, `🔥 ¡${S.streak} seguidas! ¡Estás on fire!`)); }
+  $('#streak').textContent = '🔥 ' + S.streak;
+  const last = S.pos === S.order.length - 1;
+  const nextW = !last && Q[S.order[S.pos + 1]].w !== q.w;
+  $('#qfoot').innerHTML = `<button class="btn ${last ? 'green' : ''}" id="next">${last ? T('Vedi il risultato 🏆', 'Ver el resultado 🏆') : nextW ? T('Fine del mondo! Avanti ➔', '¡Fin del mundo! Seguir ➔') : T('Avanti ➔', 'Seguir ➔')}</button>`;
+  $('#next').onclick = next;
+  if (fresh) $('#next').focus({ preventScroll: true });
+}
+
+function next() {
+  const q = Q[S.order[S.pos]];
+  if (S.pos === S.order.length - 1) { S.finished = true; S.ended = Date.now(); persist(); view = 'result'; render(); confetti(); scrollTo(0, 0); return; }
+  const nextQ = Q[S.order[S.pos + 1]];
+  S.pos++; persist();
+  view = nextQ.w !== q.w ? 'break' : 'q';
+  render(); scrollTo(0, 0);
+}
+
+function worldScore(wid) {
+  const qs = Q.map((q, i) => i).filter(i => Q[i].w === wid);
+  const ok = qs.filter(i => S.answers[i] && S.answers[i].r === 'ok').length;
+  return { ok, n: qs.length, pct: Math.round(ok / qs.length * 100) };
+}
+
+function renderBreak() {
+  const prevQi = S.order[S.pos - 1];
+  const done = worldOf(prevQi), nxt = worldOf(S.order[S.pos]);
+  const sc = worldScore(done.id);
+  const stars = Math.min(3, sc.ok);
+  const msg = sc.ok >= 3 ? T('Mondo conquistato! 🏁', '¡Mundo conquistado! 🏁')
+            : sc.ok >= 1 ? T('Mondo superato! 👏', '¡Mundo superado! 👏')
+            : T('Mondo esplorato! Lo impareremo insieme 🤝', '¡Mundo explorado! Lo aprendemos juntos 🤝');
+  app.innerHTML = `
+  <section class="panel world-break">
+    <div class="wb-ico">${done.icon}</div>
+    <h2>${msg}</h2>
+    <p>${tr(done)}: ${sc.ok} / ${sc.n} ${T('giuste', 'bien')}</p>
+    <div class="mini-score">${[0, 1, 2].map(k => k < stars ? '⭐' : '☆').join('')}</div>
+    <p>${T('Prossimo mondo:', 'Próximo mundo:')} <b style="color:${nxt.color}">${nxt.icon} ${tr(nxt)}</b></p>
+    <button class="btn big" id="go">${T('Andiamo! ➔', '¡Vamos! ➔')}</button>
+  </section>`;
+  $('#go').onclick = () => { view = 'q'; render(); };
+  $('#go').focus({ preventScroll: true });
+  if (sc.ok >= 3) confetti(40);
+}
+
+function recommend() {
+  const s = id => worldScore(id).pct;
+  if ((s('web') + s('html')) / 2 < 75) return LEVELS[0];
+  if (s('css') < 75) return LEVELS[1];
+  if ((s('js') + s('back')) / 2 < 75) return LEVELS[2];
+  return LEVELS[3];
+}
+
+function resultText() {
+  const tot = Object.values(S.answers).filter(a => a.r === 'ok').length;
+  const lv = recommend();
+  const lines = WORLDS.map(w => { const sc = worldScore(w.id); return `${w.icon} ${tr(w)}: ${sc.ok}/${sc.n}`; });
+  return `${T('🧭 Test di partenza di Riccardo', '🧭 Test de partida de Ricardo')}\n${T('Risultato', 'Resultado')}: ${tot}/${Q.length} · ⭐ ${S.xp} XP · 🔥 ${T('serie migliore', 'mejor racha')} ${S.best}\n${lines.join('\n')}\n${T('Consigliato', 'Recomendado')}: ${tr(lv)}`;
+}
+
+function renderResult() {
+  const tot = Object.values(S.answers).filter(a => a.r === 'ok').length;
+  const skips = Object.values(S.answers).filter(a => a.r === 'skip').length;
+  const pct = Math.round(tot / Q.length * 100);
+  const prof = PROFILES.filter(p => pct >= p.min).pop();
+  const lv = recommend();
+  const mins = S.ended && S.started ? Math.max(1, Math.round((S.ended - S.started) / 60000)) : null;
+
+  const weak = WORLDS.map(w => ({ w, sc: worldScore(w.id) })).filter(x => x.sc.pct < 50);
+  const strong = WORLDS.map(w => ({ w, sc: worldScore(w.id) })).filter(x => x.sc.pct >= 75);
+  const tips = [];
+  if (strong.length) tips.push(`💪 <b>${T('I tuoi superpoteri', 'Tus superpoderes')}:</b> ${strong.map(x => x.w.icon + ' ' + tr(x.w)).join(', ')}`);
+  if (weak.length) tips.push(`🎯 <b>${T('Da allenare', 'Para entrenar')}:</b> ${weak.map(x => x.w.icon + ' ' + tr(x.w)).join(', ')}`);
+  if (skips >= 5) tips.push(`🤷 ${T(`Hai detto "non lo so" ${skips} volte: onestissimo, e ci aiuta un sacco a capire da dove partire.`, `Dijiste "no sé" ${skips} veces: re sincero, y nos ayuda un montón a saber por dónde empezar.`)}`);
+  if (S.best >= 4) tips.push(`🔥 ${T(`Serie migliore: ${S.best} risposte giuste di fila!`, `Mejor racha: ¡${S.best} respuestas bien seguidas!`)}`);
+
+  const review = S.order.map((qi, k) => {
+    const q = Q[qi], a = S.answers[qi] || { r: 'skip', oi: -1 };
+    const yours = a.oi === -1 ? T('Non lo so', 'No sé') : tr(q.o[a.oi]);
+    const mark = a.r === 'ok' ? '✅' : a.r === 'ko' ? '❌' : '🤷';
+    return `<div class="rev ${a.r}">${mark} <b>${k + 1}.</b> ${tr(q.q).replace(/<pre>[\s\S]*<\/pre>/, ' […]')}
+      <small>${T('Risposta', 'Respuesta')}: ${yours}${a.r !== 'ok' ? ` · ${T('Giusta', 'Correcta')}: ${tr(q.o[q.ok])}` : ''}</small></div>`;
+  }).join('');
+
+  app.innerHTML = `
+  <section class="panel">
+    <div class="res-hero">
+      <div class="badge">${prof.icon}</div>
+      <div class="profile">${T('Il tuo profilo', 'Tu perfil')}</div>
+      <h2>${tr(prof)}</h2>
+      <p>${tr(prof.txt)}</p>
+      <div class="score-big"><strong>${tot}</strong> / ${Q.length} ${T('giuste', 'bien')} · ⭐ ${S.xp} XP${mins ? ` · ⏱️ ${mins} min` : ''}</div>
+    </div>
+    <div class="res-body">
+      <h3>${T('Come sei andato in ogni mondo', 'Cómo te fue en cada mundo')}</h3>
+      <div class="bars">
+        ${WORLDS.map(w => { const sc = worldScore(w.id); return `
+          <div class="bar-row"><span>${w.icon} ${tr(w)}</span><div class="bar"><span data-w="${sc.pct}" style="background:${w.color}"></span></div><span class="pct">${sc.ok}/${sc.n}</span></div>`; }).join('')}
+      </div>
+      <div class="reco">
+        <span class="e">${lv.icon}</span>
+        <div class="txt"><small>${T('Ti consiglio di partire da', 'Te recomiendo arrancar por')}</small><b>${tr(lv)}</b><p>${tr(lv.why)}</p></div>
+        <a class="btn green" href="${lv.file}">${T('Vai! ➔', '¡Vamos! ➔')}</a>
+      </div>
+      ${tips.length ? `<ul class="tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+      <div class="actions">
+        <button class="btn" id="copy">📋 ${T('Copia il risultato per la prof', 'Copiar el resultado para la profe')}</button>
+        <a class="btn ghost" id="wa" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="btn ghost" id="again">🔄 ${T('Rifai il test', 'Hacer el test de nuevo')}</button>
+      </div>
+      <details class="review"><summary>🔍 ${T('Rivedi tutte le risposte', 'Revisar todas las respuestas')}</summary><div class="rev-list">${review}</div></details>
+    </div>
+  </section>`;
+
+  requestAnimationFrame(() => setTimeout(() => app.querySelectorAll('.bar span').forEach(b => b.style.width = b.dataset.w + '%'), 80));
+  $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(resultText());
+  $('#copy').onclick = async () => {
+    const t = resultText();
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+    toast(T('Copiato! Ora incollalo nel messaggio 📨', '¡Copiado! Ahora pegalo en el mensaje 📨'));
+  };
+  $('#again').onclick = () => { newGame(); view = 'q'; render(); scrollTo(0, 0); };
+}
+
+/* ================== EXTRA ================== */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+function confetti(n = 120) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#0ea5e9', '#a855f7'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2 + Math.random() * 2.5 + 's';
+    c.style.animationDelay = Math.random() * .6 + 's';
+    c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+
+document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { LANG = b.dataset.lang; store.set('riccardo_lang_v2', LANG); render(); });
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (view === 'q') {
+    const qi = S.order[S.pos];
+    if (!S.answers[qi]) {
+      const k = e.key.toUpperCase();
+      const idx = ['A', 'B', 'C', 'D', '1', '2', '3', '4'].indexOf(k) % 4;
+      const btns = app.querySelectorAll('.opt');
+      if (['A', 'B', 'C', 'D', '1', '2', '3', '4'].includes(k)) { btns[idx].click(); e.preventDefault(); }
+      else if (k === '?' || k === '5') { btns[4].click(); e.preventDefault(); }
+    }
+  }
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Livello 3: JavaScript & Backend — Corso di Riccardo</title>
+  <style>
+:root { --primary: #d97706; --primary-dark: #b45309; --primary-light: #fffbeb; --primary-soft: #fcd34d; --sidebar-bg: #1c1917; }
+:root {
+  --success: #10b981; --success-dark: #047857; --success-light: #d1fae5;
+  --danger: #ef4444; --danger-light: #fee2e2;
+  --bg: #f8fafc; --card-bg: #ffffff; --text: #0f172a; --text-body: #334155; --text-muted: #64748b;
+  --border: #e2e8f0; --code-bg: #0f172a; --radius: 12px;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / .07), 0 2px 4px -2px rgb(0 0 0 / .07);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html[lang="it"] .es, html[lang="es"] .it { display: none !important; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; display: flex; min-height: 100vh; }
+a { color: var(--primary-dark); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+p code, li code, td code, .callout code { background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- Sidebar ---------- */
+#sidebar { width: 300px; background: var(--sidebar-bg); color: #f1f5f9; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0; }
+.sidebar-header { padding: 1.6rem 1.4rem 1.2rem; border-bottom: 1px solid rgb(255 255 255 / .08); }
+.student-badge { display: inline-flex; align-items: center; gap: 8px; background: rgb(255 255 255 / .07); padding: 5px 12px; border-radius: 8px; font-size: .82rem; color: #cbd5e1; margin-bottom: .7rem; }
+.student-badge strong { color: var(--primary-soft); }
+.sidebar-title { font-size: 1.2rem; font-weight: 700; color: #fff; line-height: 1.3; }
+.mentor-note { font-size: .8rem; color: #94a3b8; margin-top: .4rem; }
+.progress-container { padding: 1.1rem 1.4rem; background: rgb(0 0 0 / .18); border-bottom: 1px solid rgb(255 255 255 / .08); }
+.progress-info { display: flex; justify-content: space-between; font-size: .84rem; margin-bottom: 6px; color: #cbd5e1; }
+.progress-bar { height: 8px; background: rgb(255 255 255 / .1); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary-soft), var(--success)); transition: width .4s; }
+.nav-list { list-style: none; margin: 0; padding: .9rem .7rem; display: flex; flex-direction: column; gap: 4px; }
+.nav-item { width: 100%; text-align: left; background: none; border: 0; font: inherit; padding: 9px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: .88rem; color: #a3aec2; font-weight: 500; transition: background .15s, color .15s; }
+.nav-item:hover { background: rgb(255 255 255 / .07); color: #fff; }
+.nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+.nav-item .icon { font-size: 1.05rem; }
+.nav-item .check { margin-left: auto; color: var(--success); font-weight: 700; visibility: hidden; }
+.nav-item.completed .check { visibility: visible; }
+.nav-item.active .check { color: #fff; }
+.sidebar-footer { margin-top: auto; padding: 1.1rem 1.4rem; font-size: .8rem; border-top: 1px solid rgb(255 255 255 / .08); display: flex; flex-direction: column; gap: 8px; }
+.sidebar-footer a { color: var(--primary-soft); text-decoration: none; font-weight: 600; }
+.sidebar-footer small { color: #8792a6; line-height: 1.45; }
+
+/* ---------- Main ---------- */
+#main-content { flex: 1; min-width: 0; max-width: 1000px; margin: 0 auto; padding: 2.2rem 2.4rem 4rem; }
+.top-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.8rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+.levels { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .82rem; font-weight: 600; }
+.levels a, .levels span.cur { text-decoration: none; padding: 5px 10px; border-radius: 7px; background: #f1f5f9; color: var(--text-muted); border: 1px solid transparent; }
+.levels a:hover { color: var(--text); background: #e2e8f0; }
+.levels span.cur { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary-soft); }
+.levels .sep { color: #cbd5e1; }
+.lang-selector { display: flex; background: var(--border); border-radius: 99px; padding: 3px; gap: 3px; }
+.lang-btn { border: 0; background: transparent; padding: 6px 14px; font-size: .86rem; font-weight: 600; border-radius: 99px; cursor: pointer; color: var(--text-muted); }
+.lang-btn.active { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+
+.module-card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); padding: 2.4rem; margin-bottom: 2rem; }
+.module-card[hidden] { display: none; }
+.module-tag { display: inline-block; background: var(--primary-light); color: var(--primary-dark); font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .6rem; }
+h1 { font-size: 1.85rem; margin-bottom: .5rem; line-height: 1.28; }
+h2 { font-size: 1.3rem; margin: 1.9rem 0 .7rem; line-height: 1.35; }
+h3 { font-size: 1.08rem; margin: 1.3rem 0 .5rem; }
+p { margin-bottom: 1rem; color: var(--text-body); }
+.lead { color: var(--text-muted); font-size: 1.05rem; }
+ul, ol { margin: .4rem 0 1.2rem 1.4rem; color: var(--text-body); }
+li { margin-bottom: .45rem; }
+.muted { color: var(--text-muted); font-size: .9rem; }
+
+/* Callouts */
+.callout { border-left: 4px solid var(--primary); background: #f8fafc; padding: 1rem 1.25rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1.3rem 0; font-size: .95rem; color: var(--text-body); }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout.tip { border-left-color: #0ea5e9; background: #f0f9ff; }
+.callout.mentor { border-left-color: #8b5cf6; background: #f5f3ff; }
+.callout.security { border-left-color: #10b981; background: #ecfdf5; }
+.callout.history { border-left-color: #f59e0b; background: #fffbeb; }
+.callout.warn { border-left-color: #ef4444; background: #fef2f2; }
+.callout-title { font-weight: 700; margin-bottom: .35rem; color: var(--text); }
+
+/* Code */
+.code-container { background: var(--code-bg); color: #e2e8f0; border-radius: 10px; padding: 1.1rem 1.1rem 2.4rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; overflow-x: auto; margin: 1rem 0 1.5rem; position: relative; }
+.code-container pre { margin: 0; white-space: pre; }
+.code-container code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.code-badge { position: absolute; top: 8px; right: 12px; font-size: .68rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .5px; }
+.copy-btn { position: absolute; bottom: 8px; right: 10px; background: #334155; color: #f1f5f9; border: 0; border-radius: 5px; padding: 4px 10px; font-size: .75rem; cursor: pointer; }
+.copy-btn:hover { background: #475569; }
+.c-com { color: #7dd3a0; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 7px; background: var(--primary); color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: .92rem; cursor: pointer; text-decoration: none; font-family: inherit; }
+.btn:hover { background: var(--primary-dark); }
+.btn.ghost { background: #fff; color: var(--text-body); border: 1px solid var(--border); }
+.btn.ghost:hover { background: #f1f5f9; }
+.btn.dark { background: #0f172a; } .btn.dark:hover { background: #1e293b; }
+.btn.green { background: var(--success); } .btn.green:hover { background: var(--success-dark); }
+.btn.sm { padding: 6px 12px; font-size: .82rem; }
+.btn-next-module { margin-top: 1.6rem; background: var(--success); padding: 12px 22px; font-weight: 700; }
+.btn-next-module:hover { background: var(--success-dark); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Diagram & cards */
+.diagram-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; margin: 1.4rem 0; display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 8px; text-align: center; }
+.diagram-arrow { align-self: center; }
+.diagram-step { background: #fff; padding: 12px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: .84rem; flex: 1 1 130px; max-width: 190px; }
+.diagram-step .big { font-size: 1.5rem; }
+.diagram-step p { font-size: .78rem; color: var(--text-muted); margin: 2px 0 0; }
+.diagram-arrow { font-size: 1.25rem; color: var(--text-muted); font-weight: 800; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 1.4rem 0; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1.15rem; display: flex; flex-direction: column; }
+.card p { font-size: .87rem; flex: 1; margin-bottom: .6rem; }
+.card-head { display: flex; align-items: center; gap: 10px; margin-bottom: .6rem; }
+.card-icon { font-size: 1.6rem; background: #f1f5f9; padding: 5px 10px; border-radius: 8px; }
+.badge { display: inline-block; font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; margin-top: 3px; background: var(--primary-light); color: var(--primary-dark); }
+.card .ideal { font-size: .78rem; font-weight: 700; color: var(--success-dark); }
+.step-number { font-size: 1.6rem; font-weight: 800; color: var(--primary); line-height: 1; margin-bottom: 6px; }
+
+table.simple { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 1rem 0 1.5rem; }
+table.simple th, table.simple td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+table.simple th { background: #f8fafc; color: var(--text-muted); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+
+/* Choice selector (path / wizard) */
+.choice-box { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); color: #fff; padding: 1.8rem; border-radius: var(--radius); margin: 1.8rem 0; }
+.choice-box h3 { color: #fff; margin-top: 0; }
+.choice-box p { color: #cbd5e1; }
+.choice-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 1rem; }
+.choice-btn { background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .2); color: #fff; padding: 14px; border-radius: 10px; cursor: pointer; text-align: left; font: inherit; transition: background .15s, border-color .15s; }
+.choice-btn:hover { background: rgb(255 255 255 / .14); border-color: #38bdf8; }
+.choice-btn.selected { background: #4f46e5; border-color: #a5b4fc; }
+.choice-btn small { display: block; color: #cbd5e1; font-size: .8rem; margin-top: 3px; }
+.choice-result { margin-top: 1.3rem; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .15); border-radius: 8px; padding: 16px 18px; line-height: 1.55; }
+.choice-result ul { color: #e2e8f0; margin-bottom: 0; }
+.choice-result a { color: #7dd3fc; }
+
+/* Box model */
+.box-model-demo { background: #fed7aa; border: 2px dashed #ea580c; padding: 18px; border-radius: 8px; text-align: center; margin: 1.5rem 0; font-size: .84rem; color: #7c2d12; }
+.box-model-border { background: #fef08a; border: 2px solid #ca8a04; padding: 14px; border-radius: 6px; color: #713f12; margin-top: 8px; }
+.box-model-padding { background: #bbf7d0; border: 2px dashed #16a34a; padding: 12px; border-radius: 4px; color: #14532d; margin-top: 8px; }
+.box-model-content { background: #bfdbfe; border: 2px solid #2563eb; padding: 12px; border-radius: 4px; font-weight: 700; color: #1e3a8a; margin-top: 8px; }
+
+/* Labs */
+.lab { background: #f1f5f9; border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; margin: 1.5rem 0; }
+.lab-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: .7rem; }
+.lab-title { font-weight: 700; font-size: .95rem; }
+.lab-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lab-code { width: 100%; min-height: 230px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.5; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; resize: vertical; background: #0f172a; color: #e2e8f0; tab-size: 2; }
+.lab-code:focus { outline: 2px solid var(--primary-soft); }
+.lab-view { width: 100%; min-height: 230px; height: 100%; border: 1px dashed #94a3b8; border-radius: 8px; background: #fff; }
+.lab-label { font-size: .72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.lab.tall .lab-code, .lab.tall .lab-view { min-height: 330px; }
+
+/* Challenge */
+.challenge { border: 2px dashed var(--primary-soft); background: var(--primary-light); border-radius: 12px; padding: 1.2rem 1.3rem; margin: 1.6rem 0; }
+.challenge-title { font-weight: 800; color: var(--primary-dark); margin-bottom: .4rem; font-size: 1rem; }
+.challenge p { margin-bottom: .6rem; }
+.checklist { list-style: none; margin: .4rem 0 0; }
+.checklist li { margin-bottom: 6px; }
+.checklist label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; font-size: .92rem; color: var(--text-body); }
+.checklist input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--success); flex-shrink: 0; }
+.checklist input:checked + span { color: var(--text-muted); text-decoration: line-through; }
+.challenge-count { font-size: .8rem; font-weight: 700; color: var(--primary-dark); margin-top: 6px; }
+
+/* Quiz */
+.quiz-container { background: #f8fafc; border: 2px solid var(--border); border-radius: var(--radius); padding: 1.6rem; margin-top: 2rem; }
+.quiz-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 1.1rem; }
+.question-block { background: #fff; padding: 1.15rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1rem; }
+.question-text { font-weight: 600; margin-bottom: .8rem; }
+.options-list { display: flex; flex-direction: column; gap: 7px; }
+.option-btn { text-align: left; padding: 10px 14px; border: 1px solid var(--border); border-radius: 7px; background: #fff; cursor: pointer; font: inherit; font-size: .9rem; color: var(--text); }
+.option-btn:hover { background: #f1f5f9; }
+.option-btn.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+.option-btn.correct { border-color: var(--success); background: var(--success-light); color: #065f46; font-weight: 600; }
+.option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #991b1b; font-weight: 600; }
+.feedback-box { margin-top: .7rem; padding: 9px 13px; border-radius: 7px; font-size: .87rem; display: none; }
+.feedback-box.correct { display: block; background: var(--success-light); color: #065f46; border: 1px solid #a7f3d0; }
+.feedback-box.wrong { display: block; background: var(--danger-light); color: #991b1b; border: 1px solid #fecaca; }
+.quiz-submit-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.score-badge { font-weight: 700; color: var(--primary-dark); }
+
+/* Prompt boxes */
+.prompt-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1rem 2.4rem; margin: .8rem 0; position: relative; }
+.prompt-label { font-size: .74rem; font-weight: 700; color: #6366f1; text-transform: uppercase; margin-bottom: 4px; }
+.prompt-text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86rem; color: #1e293b; }
+
+/* Forms & builders */
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 16px; background: #fff; border-bottom: 1px solid var(--border); }
+.control-group label { display: block; font-size: .78rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
+.control-group input, .control-group select, .control-group textarea, .field { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: .9rem; font-family: inherit; background: #fff; }
+.builder { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: var(--radius); overflow: hidden; margin: 1.5rem 0; }
+.builder-toolbar { background: #0f172a; color: #fff; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.builder-toolbar strong { color: var(--primary-soft); font-size: .92rem; }
+.seg { display: flex; gap: 5px; }
+.seg button { background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 4px 11px; border-radius: 6px; font-size: .8rem; cursor: pointer; font-family: inherit; }
+.seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.frame-wrap { padding: 18px; background: #e2e8f0; display: flex; justify-content: center; }
+.frame-wrap iframe { width: 100%; height: 560px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; box-shadow: 0 10px 25px -5px rgb(0 0 0 / .15); transition: width .3s; }
+.frame-wrap.mobile iframe { width: 375px; border: 8px solid #0f172a; border-radius: 26px; }
+.frame-wrap.tablet iframe { width: 768px; max-width: 100%; }
+.export-bar { padding: 13px 16px; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.export-bar span { font-size: .86rem; color: #475569; }
+details.code-peek { border-top: 1px solid var(--border); background: #fff; }
+details.code-peek summary { cursor: pointer; padding: 10px 16px; font-size: .86rem; font-weight: 600; color: var(--primary-dark); }
+details.code-peek textarea { width: 100%; height: 260px; border: 0; border-top: 1px solid var(--border); padding: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem; background: #0f172a; color: #e2e8f0; resize: vertical; }
+
+/* Playground */
+.pg { display: grid; grid-template-columns: 260px 1fr; gap: 14px; background: #f1f5f9; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 1.4rem 0; }
+.pg .control-group { margin-bottom: 10px; }
+.pg-stage { background: #fff; border: 1px dashed #94a3b8; border-radius: 8px; min-height: 220px; padding: 10px; }
+.pg-item { background: var(--primary); color: #fff; font-weight: 700; border-radius: 6px; padding: 14px 18px; text-align: center; }
+.pg-item:nth-child(2) { background: #0ea5e9; } .pg-item:nth-child(3) { background: #10b981; } .pg-item:nth-child(4) { background: #f59e0b; } .pg-item:nth-child(5) { background: #ef4444; } .pg-item:nth-child(6) { background: #8b5cf6; }
+.pg-css { margin-top: 10px; background: #0f172a; color: #a7f3d0; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; padding: 10px 12px; border-radius: 8px; white-space: pre; overflow-x: auto; }
+
+/* SQL workbench */
+.sql-workbench { background: #0f172a; border-radius: 10px; color: #f8fafc; overflow: hidden; margin-top: 1rem; border: 1px solid #334155; }
+.sql-toolbar { background: #1e293b; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; flex-wrap: wrap; gap: 8px; }
+.sql-title { font-size: .85rem; font-weight: 700; color: #38bdf8; }
+.sql-toolbar select, .sql-toolbar button { background: #0b1120; color: #cbd5e1; border: 1px solid #475569; padding: 3px 8px; border-radius: 5px; font-size: .78rem; cursor: pointer; font-family: inherit; }
+.sql-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; background: #131c31; border-bottom: 1px solid #1e293b; }
+.sql-chip-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: .77rem; cursor: pointer; font-family: ui-monospace, Menlo, monospace; }
+.sql-chip-btn:hover { background: #334155; color: #fff; }
+.sql-input-area { padding: 12px 14px; }
+.sql-textarea { width: 100%; height: 74px; background: #070b14; border: 1px solid #334155; color: #7dd3fc; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; padding: 10px; border-radius: 6px; resize: vertical; }
+.sql-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 10px; flex-wrap: wrap; }
+.sql-actions span { font-size: .76rem; color: #94a3b8; }
+.sql-log { background: #070b14; padding: 8px 14px; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: #34d399; border-top: 1px solid #1e293b; min-height: 34px; }
+.sql-log.error { color: #f87171; }
+.sql-result { background: #fff; padding: 12px; color: #1e293b; overflow-x: auto; }
+.db-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.db-table th, .db-table td { padding: 7px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+.db-table th { background: #f8fafc; color: var(--text-muted); font-weight: 600; }
+
+/* Demo boxes (L3) */
+.demo-area { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.4rem; text-align: center; margin-top: .8rem; transition: background .3s, color .3s; }
+.demo-area.dark { background: #0f172a; color: #f8fafc; border-color: #334155; }
+.demo-area.dark p { color: #cbd5e1; }
+.counter-display { font-size: 2.4rem; font-weight: 800; color: var(--primary-dark); margin: 6px 0; }
+
+/* Certificate */
+.certificate-card { border: 4px double #cbd5e1; background: linear-gradient(135deg, #fff 0%, var(--primary-light) 140%); padding: 3rem 2rem; text-align: center; border-radius: 16px; box-shadow: var(--shadow-lg); }
+.cert-name { font-size: 1.9rem; font-weight: 800; margin: 1.4rem 0; border-bottom: 3px solid var(--primary); display: inline-block; padding: 0 2rem .45rem; }
+.cert-signs { display: flex; justify-content: center; gap: 3rem; margin-top: 2rem; flex-wrap: wrap; }
+.cert-signs div div:first-child { font-weight: 700; border-top: 1px solid #94a3b8; padding-top: 6px; width: 180px; }
+.cert-signs small { color: var(--text-muted); }
+.cert-status { margin: 1.2rem auto 0; max-width: 560px; font-size: .9rem; padding: 9px 13px; border-radius: 8px; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.cert-status.ok { background: var(--success-light); color: #065f46; border-color: #a7f3d0; }
+
+/* Toast & modal */
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: .9rem; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 50; max-width: 90vw; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#modal { position: fixed; inset: 0; background: rgb(15 23 42 / .6); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+#modal.show { display: flex; }
+#modal .box { background: #fff; border-radius: 12px; padding: 1.3rem; width: min(760px, 100%); }
+#modal textarea { width: 100%; height: 320px; font-family: ui-monospace, Menlo, monospace; font-size: .78rem; margin: .7rem 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+
+@media (max-width: 960px) {
+  body { flex-direction: column; }
+  #sidebar { width: 100%; height: auto; position: relative; }
+  .sidebar-header { padding: 1rem 1rem .8rem; }
+  .mentor-note, .sidebar-footer small { display: none; }
+  .progress-container { padding: .7rem 1rem; }
+  .nav-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: .6rem; gap: 6px; }
+  .nav-list li { flex-shrink: 0; }
+  .nav-item { width: auto; white-space: nowrap; background: rgb(255 255 255 / .06); }
+  .sidebar-footer { flex-direction: row; flex-wrap: wrap; gap: 14px; padding: .7rem 1rem; }
+  #main-content { width: 100%; margin: 0; padding: 1.1rem .8rem 3rem; }
+  .top-controls { gap: 8px; }
+  .frame-wrap { padding: 8px; }
+  .frame-wrap.mobile iframe { width: 100%; border-width: 4px; }
+  .module-card { padding: 1.4rem 1.1rem; }
+  .lab-split, .pg { grid-template-columns: 1fr; }
+  h1 { font-size: 1.5rem; }
+}
+@media print {
+  #sidebar, .top-controls, .module-card:not(.printing), .no-print, .btn-next-module { display: none !important; }
+  body { display: block; background: #fff; }
+  #main-content { padding: 0; max-width: none; }
+  .module-card.printing { display: block !important; box-shadow: none; border: 0; }
+}
+
+/* ---------- Pulsante "Riassunto del capitolo" ---------- */
+.summary-open { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; vertical-align: top; background: #fff; border: 1px solid var(--primary-soft); color: var(--primary-dark); font: inherit; font-size: .76rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; cursor: pointer; transition: background .15s, transform .15s; }
+.summary-open:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+/* ---------- Popup "Fine del capitolo" ---------- */
+body.ce-lock { overflow: hidden; }
+.ce-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgb(15 23 42 / 0); backdrop-filter: blur(0); transition: background .22s, backdrop-filter .22s; }
+.ce-overlay[hidden] { display: none; }
+.ce-overlay.show { background: rgb(15 23 42 / .55); backdrop-filter: blur(5px); }
+.ce-card { position: relative; width: min(600px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: #fff; border-radius: 22px; box-shadow: 0 30px 60px -12px rgb(15 23 42 / .45), 0 0 0 1px rgb(255 255 255 / .6) inset; transform: translateY(24px) scale(.94); opacity: 0; transition: transform .32s cubic-bezier(.2, 1.3, .4, 1), opacity .22s; }
+.ce-overlay.show .ce-card { transform: none; opacity: 1; }
+.ce-x { position: absolute; top: 12px; right: 12px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .2); color: #fff; font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.ce-x:hover { background: rgb(255 255 255 / .35); }
+.ce-head { position: relative; overflow: hidden; text-align: center; color: #fff; padding: 2rem 1.6rem 1.9rem; background: radial-gradient(circle at 15% 0%, rgb(255 255 255 / .25), transparent 45%), linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 55%, var(--sidebar-bg) 130%); }
+.ce-head::after { content: ""; position: absolute; inset: auto -10% -62px; height: 80px; background: #fff; border-radius: 50% 50% 0 0; }
+.ce-badge { position: relative; z-index: 1; width: 78px; height: 78px; margin: 0 auto .7rem; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem; background: rgb(255 255 255 / .18); box-shadow: 0 0 0 8px rgb(255 255 255 / .08); animation: ce-pop .6s .1s both cubic-bezier(.2, 1.5, .4, 1); }
+.ce-badge span { animation: ce-float 3s 1s ease-in-out infinite; }
+.ce-eyebrow { position: relative; z-index: 1; font-size: .74rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; opacity: .9; }
+.ce-head h2 { position: relative; z-index: 1; color: #fff; font-size: 1.45rem; margin: .35rem 0 .8rem; line-height: 1.25; }
+.ce-dots { position: relative; z-index: 2; display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; }
+.ce-dot { width: 22px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / .28); transition: background .3s; }
+.ce-dot.on { background: #fff; }
+.ce-dot.cur { width: 34px; box-shadow: 0 0 0 3px rgb(255 255 255 / .25); }
+.ce-body { padding: .4rem 1.6rem 1rem; }
+.ce-block { margin-bottom: 1.1rem; }
+.ce-h { font-size: .78rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text-muted); margin-bottom: .5rem; }
+.ce-list { list-style: none; margin: 0; }
+.ce-list li { position: relative; padding: .55rem .75rem .55rem 2.3rem; margin-bottom: 6px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); font-size: .92rem; color: var(--text-body); line-height: 1.5; animation: ce-in .4s calc(.25s + var(--d) * .08s) both ease-out; }
+.ce-list li::before { content: "✓"; position: absolute; left: .7rem; top: .55rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--success); color: #fff; font-size: .7rem; font-weight: 800; }
+.ce-list code, .ce-tip code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: .86em; }
+.ce-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ce-chip { font-size: .8rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: var(--primary-light); color: var(--primary-dark); border: 1px solid var(--primary-soft); }
+.ce-tip { position: relative; background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-radius: 12px; padding: .85rem 1rem; margin-bottom: 1rem; }
+.ce-tip .ce-h { color: #92400e; }
+.ce-tip p { margin: 0; font-size: .92rem; color: #78350f; }
+.ce-quiz { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-radius: 12px; padding: .7rem .9rem; font-size: .86rem; font-weight: 600; margin-bottom: .4rem; }
+.ce-quiz.ok { background: var(--success-light); color: #065f46; border: 1px solid #a7f3d0; }
+.ce-quiz.todo { background: #f1f5f9; color: var(--text-body); border: 1px dashed #94a3b8; }
+.ce-quiz.todo span { flex: 1 1 260px; font-weight: 500; }
+.ce-foot { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 1rem 1.6rem 1.3rem; background: linear-gradient(to top, #fff 75%, rgb(255 255 255 / 0)); }
+.ce-foot .btn.ghost { flex: 0 0 auto; }
+.ce-next { flex: 1 1 260px; justify-content: center; background: linear-gradient(135deg, var(--success), var(--success-dark)); box-shadow: 0 8px 18px -6px rgb(16 185 129 / .55); padding: 12px 20px; }
+.ce-next:hover { filter: brightness(1.06); background: linear-gradient(135deg, var(--success), var(--success-dark)); }
+.ce-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 22px; z-index: 2; }
+.ce-confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; opacity: 0; animation: ce-fall linear forwards; }
+@keyframes ce-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), 520px) rotate(var(--r)); } }
+@keyframes ce-pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ce-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ce-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  .ce-overlay { padding: 0; align-items: flex-end; }
+  .ce-card { border-radius: 22px 22px 0 0; max-height: 92vh; transform: translateY(100%); }
+  .ce-head { padding: 1.6rem 1.1rem 1.3rem; }
+  .ce-head h2 { font-size: 1.2rem; }
+  .ce-body { padding: .3rem 1.05rem .8rem; }
+  .ce-foot { padding: .8rem 1.05rem 1.1rem; }
+  .ce-foot .btn { flex: 1 1 100%; justify-content: center; }
+  .ce-dot { width: 16px; } .ce-dot.cur { width: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-card, .ce-overlay, .ce-list li, .ce-badge, .ce-badge span { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Simulatore backend (Livello 3) ---------- */
+.api-sim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; }
+.api-req, .api-res { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
+.api-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.api-chip { background: #f1f5f9; color: #334155; border-color: #cbd5e1; font-family: inherit; }
+.api-chip:hover { background: #e2e8f0; color: #0f172a; }
+.api-chip.sel { background: var(--primary); border-color: var(--primary); color: #fff; }
+.api-line { display: flex; gap: 6px; margin-bottom: 10px; }
+.api-line select, .api-line input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; background: #fff; }
+.api-line select { font-weight: 700; color: var(--primary-dark); }
+.api-line input { flex: 1; min-width: 0; }
+.api-body { width: 100%; height: 110px; margin-bottom: 10px; padding: 9px; border-radius: 7px; border: 1px solid #334155; background: #0f172a; color: #7dd3fc; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; resize: vertical; }
+.api-body.off { opacity: .45; }
+.api-flow { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 10px 8px 14px; }
+.api-node { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--border); background: #f8fafc; min-width: 70px; transition: border-color .2s, background .2s, transform .2s; }
+.api-node > span { font-size: 1.5rem; line-height: 1.2; }
+.api-node small { font-size: .7rem; font-weight: 700; color: var(--text-muted); }
+.api-node.on { border-color: var(--primary); background: var(--primary-light); transform: translateY(-2px); }
+.api-node.ok { border-color: var(--success); background: var(--success-light); }
+.api-node.bad { border-color: var(--danger); background: var(--danger-light); }
+.api-wire { position: relative; flex: 1; height: 4px; border-radius: 4px; background: #e2e8f0; overflow: hidden; }
+.api-wire::before { content: ""; position: absolute; inset: 0; width: 0; background: var(--primary); transition: width .22s; }
+.api-wire.on::before { width: 100%; }
+.api-wire.back::before { background: var(--success); }
+.api-status { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; font-size: .9rem; padding: 4px 12px; border-radius: 7px; background: #f1f5f9; color: var(--text-muted); margin-bottom: 8px; }
+.api-status.ok { background: var(--success-light); color: #065f46; }
+.api-status.warn { background: #fef3c7; color: #92400e; }
+.api-status.bad { background: var(--danger-light); color: #991b1b; }
+.api-status.crash { background: #ede9fe; color: #5b21b6; }
+.api-status.wait { background: var(--primary-light); color: var(--primary-dark); }
+.api-json { background: #0f172a; color: #a7f3d0; border-radius: 8px; padding: 10px; font-size: .78rem; max-height: 170px; overflow: auto; margin-bottom: 10px; min-height: 40px; white-space: pre-wrap; word-break: break-word; }
+.api-log { margin: 0 0 0 1.2rem; font-size: .84rem; }
+.api-log li { margin-bottom: 4px; }
+.db-table tr.api-hl td { background: #ecfdf5; font-weight: 600; }
+@media (max-width: 960px) { .api-sim { grid-template-columns: 1fr; } .api-node { min-width: 0; padding: 6px; } }
+
+  </style>
+</head>
+<body>
+
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="student-badge"><span>⚡</span><span class="it">Livello 3: <strong>Riccardo</strong></span><span class="es">Nivel 3: <strong>Ricardo</strong></span></div>
+      <div class="sidebar-title"><span class="it">JavaScript & il Backend da Zero</span><span class="es">JavaScript & el Backend desde Cero</span></div>
+      <div class="mentor-note"><span class="it">Insieme al tuo mentore argentino 🇦🇷🇮🇹</span><span class="es">Junto a tu mentor argentino 🇦🇷🇮🇹</span></div>
+    </div>
+    <div class="progress-container">
+      <div class="progress-info"><span class="it">Progresso Livello 3</span><span class="es">Progreso Nivel 3</span><span id="progress-percent">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <ul class="nav-list">
+      <li><button type="button" class="nav-item" data-go="0"><span class="icon">📜</span><span>1. <span class="it">Da Statico a Dinamico</span><span class="es">De Estático a Dinámico</span></span><span class="check">✓</span></button></li>
+      <li><button type="button" class="nav-item" data-go="1"><span class="icon">🖱️</span><span>2. <span class="it">Gli Eventi (Click)</span><span class="es">Los Eventos (Clics)</span></span><span class="check">✓</span></button></li>
+      <li><button type="button" class="nav-item" data-go="2"><span class="icon">🌓</span><span>3. <span class="it">Dark Mode & Carrello</span><span class="es">Modo Oscuro & Carrito</span></span><span class="check">✓</span></button></li>
+      <li><button type="button" class="nav-item" data-go="3"><span class="icon">📋</span><span>4. <span class="it">Validare i Form</span><span class="es">Validar Formularios</span></span><span class="check">✓</span></button></li>
+      <li><button type="button" class="nav-item" data-go="4"><span class="icon">🖥️</span><span>5. <span class="it">Il Backend da Zero</span><span class="es">El Backend desde Cero</span></span><span class="check">✓</span></button></li>
+      <li><button type="button" class="nav-item" data-go="5"><span class="icon">🎓</span><span>6. <span class="it">Diploma Interattività</span><span class="es">Diploma Interactividad</span></span><span class="check">✓</span></button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="modulo2.html">⬅️ <span class="it">Torna al Livello 2</span><span class="es">Volver al Nivel 2</span></a>
+      <a href="modulo4.html">🚀 <span class="it">Vai al Livello 4</span><span class="es">Ir al Nivel 4</span> ➔</a>
+      <small><span class="it">Corso 100% nel browser. I progressi si salvano su questo computer.</span><span class="es">Curso 100% en el navegador. El progreso se guarda en esta computadora.</span></small>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <div class="top-controls">
+      <nav class="levels" aria-label="Livelli"><a href="index.html"><span class="it">Livello 1</span><span class="es">Nivel 1</span></a><span class="sep">➔</span><a href="modulo2.html"><span class="it">Livello 2</span><span class="es">Nivel 2</span></a><span class="sep">➔</span><span class="cur"><span class="it">Livello 3</span><span class="es">Nivel 3</span></span><span class="sep">➔</span><a href="modulo4.html"><span class="it">Livello 4</span><span class="es">Nivel 4</span></a></nav>
+      <div class="lang-selector">
+        <button type="button" class="lang-btn active" data-lang="it">🇮🇹 Italiano</button>
+        <button type="button" class="lang-btn" data-lang="es">🇪🇸 Español</button>
+      </div>
+    </div>
+
+    <!-- ============ SEZIONE 1: DA STATICO A DINAMICO ============ -->
+    <section class="module-card">
+      <span class="module-tag"><span class="it">Fase 1: Evoluzione</span><span class="es">Fase 1: Evolución</span></span>
+      <h1 class="it">La Rivoluzione di JavaScript: dal Web 1.0 al Web Vivo</h1>
+      <h1 class="es">La Revolución de JavaScript: de la Web 1.0 a la Web Viva</h1>
+      <p class="lead it">Come una pagina è passata da semplice foglio di giornale a esperienza interattiva.</p>
+      <p class="lead es">Cómo una página pasó de ser una simple hoja de diario a una experiencia interactiva.</p>
+
+      <div class="callout history">
+        <div class="callout-title">🕰️ <span class="it">10 giorni che hanno cambiato il web</span><span class="es">10 días que cambiaron la web</span></div>
+        <p class="it">Nel <strong>1995</strong> l'ingegnere <strong>Brendan Eich</strong> creò la prima versione di <strong>JavaScript in circa 10 giorni</strong> per il browser Netscape Navigator. All'inizio serviva per piccole animazioni o per controllare un modulo. Oggi è uno dei linguaggi più usati al mondo e muove l'interattività di quasi ogni sito, da Google Maps a WhatsApp Web.</p>
+        <p class="es">En <strong>1995</strong> el ingeniero <strong>Brendan Eich</strong> creó la primera versión de <strong>JavaScript en unos 10 días</strong> para el navegador Netscape Navigator. Al principio servía para pequeñas animaciones o para controlar un formulario. Hoy es uno de los lenguajes más usados del mundo y mueve la interactividad de casi todo sitio, de Google Maps a WhatsApp Web.</p>
+      </div>
+
+      <h2><span class="it">1. Web 1.0 e Web 2.0 in parole semplici</span><span class="es">1. Web 1.0 y Web 2.0 en palabras simples</span></h2>
+      <ul class="it">
+        <li><strong>Web 1.0 (solo lettura):</strong> potevi solo leggere e cliccare link. Per vedere un'informazione nuova il browser ricaricava tutta la pagina.</li>
+        <li><strong>Web 2.0 (interazione):</strong> metti un "Mi piace", aggiungi una pizza al carrello, apri un menu: la pagina risponde all'istante senza ricaricarsi. Questo è il lavoro di <strong>JavaScript</strong>.</li>
+      </ul>
+      <ul class="es">
+        <li><strong>Web 1.0 (solo lectura):</strong> solo podías leer y hacer clic en enlaces. Para ver información nueva el navegador recargaba toda la página.</li>
+        <li><strong>Web 2.0 (interacción):</strong> pones "Me gusta", agregas una pizza al carrito, abres un menú: la página responde al instante sin recargar. Ese es el trabajo de <strong>JavaScript</strong>.</li>
+      </ul>
+
+      <h2><span class="it">2. I 4 mattoni di JavaScript</span><span class="es">2. Los 4 ladrillos de JavaScript</span></h2>
+      <p class="it">Con questi 4 concetti puoi già capire la maggior parte degli script dei siti vetrina:</p>
+      <p class="es">Con estos 4 conceptos ya puedes entender la mayoría de los scripts de los sitios vidriera:</p>
+      <div class="code-container"><span class="code-badge">JavaScript</span><pre><code><span class="c-com">// 1. VARIABILE: una scatola con un nome che contiene un valore</span>
+let prezzo = 8;
+let nome = "Riccardo";
+
+<span class="c-com">// 2. FUNZIONE: un gruppo di istruzioni con un nome, che esegui quando vuoi</span>
+function calcolaTotale(quantita) {
+  return quantita * prezzo;
+}
+
+<span class="c-com">// 3. CONDIZIONE: se succede questo... altrimenti...</span>
+if (calcolaTotale(3) > 20) {
+  console.log("Spedizione gratis!");
+} else {
+  console.log("Spedizione: 3 euro");
+}
+
+<span class="c-com">// 4. DOM: trovare un elemento della pagina e cambiarlo</span>
+document.getElementById("titolo").textContent = "Ciao " + nome;</code></pre><button type="button" class="copy-btn">Copia</button></div>
+      <p class="it"><strong>DOM</strong> è il nome della pagina vista da JavaScript: ogni tag è un oggetto che puoi trovare (con <code>getElementById</code> o <code>querySelector</code>) e modificare (testo, stile, classi).</p>
+      <p class="es"><strong>DOM</strong> es el nombre de la página vista desde JavaScript: cada etiqueta es un objeto que puedes encontrar (con <code>getElementById</code> o <code>querySelector</code>) y modificar (texto, estilo, clases).</p>
+
+      <div class="lab" data-lab="l3-basics" data-file="primo-script">
+        <div class="lab-head"><span class="lab-title">🛠️ <span class="it">Laboratorio: il tuo primo script</span><span class="es">Laboratorio: tu primer script</span></span>
+          <div class="btn-row"><button type="button" class="btn ghost sm" data-lab-reset><span class="it">↺ Ripristina</span><span class="es">↺ Restablecer</span></button><button type="button" class="btn sm" data-lab-download><span class="it">📥 Scarica</span><span class="es">📥 Descargar</span></button></div></div>
+        <div class="lab-split">
+          <div><div class="lab-label"><span class="it">Il tuo codice</span><span class="es">Tu código</span></div><textarea class="lab-code" spellcheck="false"><h2 id="titolo">Titolo originale</h2>
+<p id="totale"></p>
+
+<script>
+  let nome = "Riccardo";
+  let prezzo = 8;
+  let quantita = 3;
+
+  document.getElementById("titolo").textContent = "Ciao " + nome + "!";
+
+  let totale = prezzo * quantita;
+  if (totale > 20) {
+    document.getElementById("totale").textContent = "Totale: " + totale + " € — spedizione gratis!";
+  } else {
+    document.getElementById("totale").textContent = "Totale: " + totale + " €";
+  }
+</script></textarea></div>
+          <div><div class="lab-label"><span class="it">Risultato</span><span class="es">Resultado</span></div><iframe class="lab-view" title="Risultato" sandbox="allow-scripts"></iframe></div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-title">🎯 <span class="it">Sfida: gioca con le variabili</span><span class="es">Desafío: juega con las variables</span></div>
+        <ul class="checklist" data-key="l3-s0">
+          <li><label><input type="checkbox"><span><span class="it">Metti il tuo nome nella variabile <code>nome</code>.</span><span class="es">Pon tu nombre en la variable <code>nome</code>.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Cambia <code>quantita</code> a 2: quale messaggio appare? Perché?</span><span class="es">Cambia <code>quantita</code> a 2: ¿qué mensaje aparece? ¿Por qué?</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Togli una virgoletta per sbaglio: il codice si rompe. Ora sai cosa vuol dire "errore di sintassi". Rimettila!</span><span class="es">Saca una comilla a propósito: el código se rompe. Ahora sabes qué es un "error de sintaxis". ¡Vuelve a ponerla!</span></span></label></li>
+        </ul>
+      </div>
+
+      <div data-quiz="0"></div>
+      <button type="button" class="btn btn-next-module" data-go="1"><span class="it">Avanti alla Fase 2: Gli Eventi ➔</span><span class="es">Avanzar a la Fase 2: Los Eventos ➔</span></button>
+    </section>
+
+    <!-- ============ SEZIONE 2: EVENTI ============ -->
+    <section class="module-card" hidden>
+      <span class="module-tag"><span class="it">Fase 2: Azione</span><span class="es">Fase 2: Acción</span></span>
+      <h1 class="it">Gli Eventi: Ascoltare e Rispondere all'Utente</h1>
+      <h1 class="es">Los Eventos: Escuchar y Responder al Usuario</h1>
+      <p class="lead it">In JavaScript quasi tutto segue una formula: <em>"quando succede X (evento), fai Y (funzione)"</em>.</p>
+      <p class="lead es">En JavaScript casi todo sigue una fórmula: <em>"cuando pasa X (evento), haz Y (función)"</em>.</p>
+
+      <div class="callout mentor">
+        <div class="callout-title">🤝 <span class="it">La regola del tuo mentore</span><span class="es">La regla de tu mentor</span></div>
+        <p class="it">Riccardo, ci sono due modi per collegare un click a una funzione. Il primo è il più semplice per iniziare; il secondo è quello che userai nei progetti veri, perché tiene separati HTML e JavaScript.</p>
+        <p class="es">Ricardo, hay dos formas de conectar un clic con una función. La primera es la más simple para empezar; la segunda es la que vas a usar en proyectos reales, porque mantiene separados HTML y JavaScript.</p>
+      </div>
+      <div class="code-container"><span class="code-badge">JavaScript & HTML</span><pre><code><span class="c-com">&lt;!-- Modo 1: attributo onclick nell'HTML --&gt;</span>
+&lt;button onclick="saluta()"&gt;Cliccami&lt;/button&gt;
+
+<span class="c-com">&lt;!-- Modo 2 (professionale): addEventListener --&gt;</span>
+&lt;button id="btn-saluta"&gt;Cliccami&lt;/button&gt;
+&lt;p id="messaggio"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  function saluta() {
+    document.getElementById("messaggio").textContent = "Ciao Riccardo!";
+  }
+  document.getElementById("btn-saluta").addEventListener("click", saluta);
+&lt;/script&gt;</code></pre><button type="button" class="copy-btn">Copia</button></div>
+      <p class="it">Eventi che userai spesso: <code>click</code> (clic), <code>input</code> (scrivi in un campo), <code>submit</code> (invio di un modulo), <code>mouseover</code> (passi sopra col mouse), <code>scroll</code> (scorri la pagina).</p>
+      <p class="es">Eventos que vas a usar seguido: <code>click</code> (clic), <code>input</code> (escribes en un campo), <code>submit</code> (envío de un formulario), <code>mouseover</code> (pasas el mouse por encima), <code>scroll</code> (te desplazas por la página).</p>
+
+      <div class="lab" style="margin-top:1rem">
+        <div class="lab-title">⚡ <span class="it">Demo dal vivo: clicca il pulsante</span><span class="es">Demo en vivo: haz clic en el botón</span></div>
+        <div class="demo-area">
+          <h3 id="demo-msg" style="margin:0 0 12px;color:#334155"><span class="it">Testo originale in attesa...</span><span class="es">Texto original esperando...</span></h3>
+          <button type="button" class="btn" id="btn-demo-click">⚡ <span class="it">Clicca per attivare JavaScript!</span><span class="es">¡Haz clic para activar JavaScript!</span></button>
+        </div>
+      </div>
+
+      <div class="lab tall" data-lab="l3-events" data-file="eventi">
+        <div class="lab-head"><span class="lab-title">🛠️ <span class="it">Laboratorio: eventi click e input</span><span class="es">Laboratorio: eventos click e input</span></span>
+          <div class="btn-row"><button type="button" class="btn ghost sm" data-lab-reset><span class="it">↺ Ripristina</span><span class="es">↺ Restablecer</span></button><button type="button" class="btn sm" data-lab-download><span class="it">📥 Scarica</span><span class="es">📥 Descargar</span></button></div></div>
+        <div class="lab-split">
+          <div><div class="lab-label"><span class="it">Il tuo codice</span><span class="es">Tu código</span></div><textarea class="lab-code" spellcheck="false"><input id="campo-nome" placeholder="Scrivi il tuo nome">
+<p id="anteprima">Ciao, ...</p>
+
+<button id="btn-colore">Cambia colore</button>
+
+<script>
+  // Evento "input": si attiva a ogni lettera
+  document.getElementById("campo-nome").addEventListener("input", function () {
+    let nome = document.getElementById("campo-nome").value;
+    document.getElementById("anteprima").textContent = "Ciao, " + nome + "!";
+  });
+
+  // Evento "click"
+  document.getElementById("btn-colore").addEventListener("click", function () {
+    document.body.style.background = "#fef3c7";
+  });
+</script></textarea></div>
+          <div><div class="lab-label"><span class="it">Risultato (prova a scrivere e cliccare)</span><span class="es">Resultado (prueba escribir y hacer clic)</span></div><iframe class="lab-view" title="Risultato" sandbox="allow-scripts"></iframe></div>
+        </div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-title">🎯 <span class="it">Sfida: aggiungi i tuoi eventi</span><span class="es">Desafío: agrega tus eventos</span></div>
+        <ul class="checklist" data-key="l3-s1">
+          <li><label><input type="checkbox"><span><span class="it">Fai in modo che il pulsante cambi anche il testo del paragrafo.</span><span class="es">Haz que el botón también cambie el texto del párrafo.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Aggiungi un secondo pulsante "Ripristina" che rimette lo sfondo bianco.</span><span class="es">Agrega un segundo botón "Restablecer" que vuelva a poner el fondo blanco.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Bonus: conta i clic e mostra "Hai cliccato 3 volte" (ti serve una variabile!).</span><span class="es">Bonus: cuenta los clics y muestra "Hiciste clic 3 veces" (¡necesitas una variable!).</span></span></label></li>
+        </ul>
+      </div>
+
+      <div data-quiz="1"></div>
+      <button type="button" class="btn btn-next-module" data-go="2"><span class="it">Avanti alla Fase 3: Dark Mode & Carrello ➔</span><span class="es">Avanzar a la Fase 3: Modo Oscuro & Carrito ➔</span></button>
+    </section>
+
+    <!-- ============ SEZIONE 3: DARK MODE & CONTATORE ============ -->
+    <section class="module-card" hidden>
+      <span class="module-tag"><span class="it">Fase 3: Componenti Reali</span><span class="es">Fase 3: Componentes Reales</span></span>
+      <h1 class="it">Due Componenti che Ogni Cliente ti Chiederà</h1>
+      <h1 class="es">Dos Componentes que Todo Cliente te Va a Pedir</h1>
+      <p class="lead it">Il selettore modalità chiara/scura e il contatore della quantità con il prezzo totale.</p>
+      <p class="lead es">El interruptor de modo claro/oscuro y el contador de cantidad con el precio total.</p>
+
+      <h2><span class="it">1. Il selettore Dark Mode</span><span class="es">1. El interruptor de Modo Oscuro</span></h2>
+      <p class="it">Il trucco è semplice: il CSS prepara due aspetti, JavaScript aggiunge o toglie una classe con <code>classList.toggle()</code>.</p>
+      <p class="es">El truco es simple: el CSS prepara dos aspectos y JavaScript agrega o quita una clase con <code>classList.toggle()</code>.</p>
+      <div class="lab">
+        <div class="demo-area" id="theme-box" style="margin-top:0">
+          <h4 style="margin-bottom:6px"><span class="it">Scheda prodotto / ristorante</span><span class="es">Tarjeta de producto / restaurante</span></h4>
+          <p style="font-size:.88rem"><span class="it">Questa card cambia tema al volo aggiungendo una classe CSS con JavaScript.</span><span class="es">Esta tarjeta cambia de tema al instante agregando una clase CSS con JavaScript.</span></p>
+          <button type="button" class="btn" id="btn-toggle-theme">🌓 <span class="it">Alterna chiaro / scuro</span><span class="es">Alternar claro / oscuro</span></button>
+        </div>
+      </div>
+      <div class="code-container"><span class="code-badge">CSS + JS</span><pre><code>&lt;style&gt;
+  .card { background: white; color: #0f172a; }
+  .card.dark { background: #0f172a; color: white; }   <span class="c-com">/* l'aspetto scuro */</span>
+&lt;/style&gt;
+
+&lt;div class="card" id="card"&gt; ... &lt;/div&gt;
+&lt;button id="btn-tema"&gt;🌓 Cambia tema&lt;/button&gt;
+
+&lt;script&gt;
+  document.getElementById("btn-tema").addEventListener("click", function () {
+    document.getElementById("card").classList.toggle("dark");  <span class="c-com">// aggiunge o toglie</span>
+  });
+&lt;/script&gt;</code></pre><button type="button" class="copy-btn">Copia</button></div>
+
+      <h2><span class="it">2. Il contatore dinamico (quantità nel carrello)</span><span class="es">2. El contador dinámico (cantidad en el carrito)</span></h2>
+      <p class="it">Quando un cliente ordina 3 pizze, lo script aggiorna quantità e prezzo totale al volo:</p>
+      <p class="es">Cuando un cliente pide 3 pizzas, el script actualiza la cantidad y el precio total al instante:</p>
+      <div class="lab" style="text-align:center">
+        <div style="font-weight:700">🍕 <span class="it">Pizza Margherita (8,00 €)</span><span class="es">Pizza Margherita (8,00 €)</span></div>
+        <div class="counter-display" id="counter-val">1</div>
+        <div class="btn-row" style="justify-content:center;margin-bottom:10px">
+          <button type="button" class="btn" style="padding:8px 20px" id="btn-minus" aria-label="meno">−</button>
+          <button type="button" class="btn" style="padding:8px 20px" id="btn-plus" aria-label="più">+</button>
+        </div>
+        <div style="font-weight:700;color:var(--success-dark);font-size:1.1rem" id="total-price"></div>
+      </div>
+      <div class="code-container"><span class="code-badge">JavaScript</span><pre><code>let quantita = 1;
+const prezzo = 8;
+
+function cambia(delta) {
+  quantita = Math.max(1, quantita + delta);          <span class="c-com">// mai sotto 1</span>
+  document.getElementById("qta").textContent = quantita;
+  let totale = (quantita * prezzo).toFixed(2).replace(".", ",");
+  document.getElementById("totale").textContent = "Totale: " + totale + " €";
+}
+
+<span class="c-com">// In HTML: &lt;button onclick="cambia(-1)"&gt;−&lt;/button&gt; &lt;button onclick="cambia(1)"&gt;+&lt;/button&gt;</span></code></pre><button type="button" class="copy-btn">Copia</button></div>
+
+      <div class="challenge">
+        <div class="challenge-title">🎯 <span class="it">Sfida: costruiscili da solo</span><span class="es">Desafío: constrúyelos solo</span></div>
+        <p class="it">Apri il laboratorio della Fase 2 (oppure VS Code) e, copiando dai codici qui sopra:</p>
+        <p class="es">Abre el laboratorio de la Fase 2 (o VS Code) y, copiando de los códigos de arriba:</p>
+        <ul class="checklist" data-key="l3-s2">
+          <li><label><input type="checkbox"><span><span class="it">Crea una card con il pulsante dark mode funzionante.</span><span class="es">Crea una tarjeta con el botón de modo oscuro funcionando.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Crea il contatore con i pulsanti − e + e il totale.</span><span class="es">Crea el contador con los botones − y + y el total.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Bonus: metti un massimo di 10 pizze (suggerimento: <code>Math.min</code>).</span><span class="es">Bonus: pon un máximo de 10 pizzas (pista: <code>Math.min</code>).</span></span></label></li>
+        </ul>
+      </div>
+
+      <div data-quiz="2"></div>
+      <button type="button" class="btn btn-next-module" data-go="3"><span class="it">Avanti alla Fase 4: Validare i Form ➔</span><span class="es">Avanzar a la Fase 4: Validar Formularios ➔</span></button>
+    </section>
+
+    <!-- ============ SEZIONE 4: VALIDAZIONE ============ -->
+    <section class="module-card" hidden>
+      <span class="module-tag"><span class="it">Fase 4: Integrazione</span><span class="es">Fase 4: Integración</span></span>
+      <h1 class="it">Validare i Dati Prima di Inviarli</h1>
+      <h1 class="es">Validar los Datos Antes de Enviarlos</h1>
+      <p class="lead it">Come evitare che arrivino moduli vuoti o email sbagliate.</p>
+      <p class="lead es">Cómo evitar que lleguen formularios vacíos o emails equivocados.</p>
+
+      <div class="callout tip">
+        <div class="callout-title">🛡️ <span class="it">Il guardiano del modulo</span><span class="es">El guardián del formulario</span></div>
+        <p class="it">Nel Livello 1 hai visto come si salvano i dati con SQL. Ma se un utente lascia l'email vuota o scrive "ciao" al posto del telefono? <strong>JavaScript intercetta il modulo prima dell'invio</strong>, controlla i campi e avvisa l'utente in rosso. Il server deve comunque ricontrollare tutto: la validazione nel browser serve a <em>aiutare l'utente</em>, non a proteggere il database.</p>
+        <p class="es">En el Nivel 1 viste cómo se guardan los datos con SQL. ¿Pero si un usuario deja el email vacío o escribe "hola" en lugar del teléfono? <strong>JavaScript intercepta el formulario antes del envío</strong>, controla los campos y avisa al usuario en rojo. El servidor igual debe volver a controlar todo: la validación en el navegador sirve para <em>ayudar al usuario</em>, no para proteger la base de datos.</p>
+      </div>
+
+      <div class="lab">
+        <div class="lab-title">🛠️ <span class="it">Prova il validatore (simulazione: non invia niente)</span><span class="es">Prueba el validador (simulación: no envía nada)</span></div>
+        <p class="muted it">Premi "Verifica e invia" con i campi vuoti, oppure scrivi un'email senza @.</p>
+        <p class="muted es">Presiona "Verificar y enviar" con los campos vacíos, o escribe un email sin @.</p>
+        <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:18px;max-width:480px">
+          <div class="control-group" style="margin-bottom:10px"><label><span class="it">Nome completo</span><span class="es">Nombre completo</span></label><input type="text" id="val-name" data-ph-it="Es: Riccardo Rossi" data-ph-es="Ej: Ricardo Rossi"></div>
+          <div class="control-group" style="margin-bottom:10px"><label>Email</label><input type="text" id="val-email" data-ph-it="Es: riccardo@email.it" data-ph-es="Ej: ricardo@email.com"></div>
+          <div class="control-group" style="margin-bottom:12px"><label><span class="it">Telefono</span><span class="es">Teléfono</span></label><input type="text" id="val-phone" placeholder="+39 340 1234567"></div>
+          <button type="button" class="btn" id="btn-validate" style="width:100%;justify-content:center">🚀 <span class="it">Verifica e invia</span><span class="es">Verificar y enviar</span></button>
+          <div id="val-result" style="margin-top:10px;padding:9px 12px;border-radius:7px;font-size:.88rem" hidden></div>
+        </div>
+      </div>
+
+      <div class="code-container"><span class="code-badge">JavaScript</span><pre><code>document.getElementById("modulo").addEventListener("submit", function (evento) {
+  let nome = document.getElementById("nome").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let errore = document.getElementById("errore");
+
+  if (nome === "") {
+    evento.preventDefault();                  <span class="c-com">// blocca l'invio</span>
+    errore.textContent = "Il nome è obbligatorio";
+    return;
+  }
+  if (!email.includes("@") || !email.includes(".")) {
+    evento.preventDefault();
+    errore.textContent = "Email non valida";
+    return;
+  }
+  errore.textContent = "";                    <span class="c-com">// tutto ok: il modulo parte</span>
+});</code></pre><button type="button" class="copy-btn">Copia</button></div>
+      <p class="it"><strong>Scorciatoia HTML:</strong> molte verifiche si fanno anche senza JavaScript, con attributi come <code>required</code>, <code>type="email"</code> e <code>minlength="3"</code>. Usa JavaScript quando vuoi messaggi personalizzati o regole speciali.</p>
+      <p class="es"><strong>Atajo HTML:</strong> muchas verificaciones se hacen sin JavaScript, con atributos como <code>required</code>, <code>type="email"</code> y <code>minlength="3"</code>. Usa JavaScript cuando quieras mensajes personalizados o reglas especiales.</p>
+
+      <div class="challenge">
+        <div class="challenge-title">🎯 <span class="it">Sfida: il tuo modulo di prenotazione</span><span class="es">Desafío: tu formulario de reservas</span></div>
+        <ul class="checklist" data-key="l3-s3">
+          <li><label><input type="checkbox"><span><span class="it">Nel laboratorio della Fase 2 crea un <code>&lt;form&gt;</code> con nome, email e numero di persone.</span><span class="es">En el laboratorio de la Fase 2 crea un <code>&lt;form&gt;</code> con nombre, email y cantidad de personas.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Aggiungi <code>required</code> e <code>type="email"</code> e prova a inviarlo vuoto.</span><span class="es">Agrega <code>required</code> y <code>type="email"</code> y prueba enviarlo vacío.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Con JavaScript, blocca le prenotazioni per più di 12 persone con un messaggio gentile.</span><span class="es">Con JavaScript, bloquea las reservas de más de 12 personas con un mensaje amable.</span></span></label></li>
+        </ul>
+      </div>
+
+      <div data-quiz="3"></div>
+      <button type="button" class="btn btn-next-module" data-go="4"><span class="it">Avanti alla Fase 5: Il Backend da Zero ➔</span><span class="es">Avanzar a la Fase 5: El Backend desde Cero ➔</span></button>
+    </section>
+
+    <!-- ============ SEZIONE 5: BACKEND DA ZERO ============ -->
+    <section class="module-card" hidden>
+      <span class="module-tag"><span class="it">Fase 5: Dietro le Quinte</span><span class="es">Fase 5: Detrás de Escena</span></span>
+      <h1 class="it">Il Backend da Zero: Cosa Succede Dietro le Quinte</h1>
+      <h1 class="es">El Backend desde Cero: Qué Pasa Detrás de Escena</h1>
+      <p class="lead it">Finora hai costruito tutto quello che si vede. Adesso scopri la parte invisibile che salva i dati, fa il login e manda le email.</p>
+      <p class="lead es">Hasta ahora construiste todo lo que se ve. Ahora descubres la parte invisible que guarda los datos, hace el login y manda los emails.</p>
+
+      <div class="callout mentor">
+        <div class="callout-title">🤝 <span class="it">Frontend e backend in una frase</span><span class="es">Frontend y backend en una frase</span></div>
+        <p class="it">Riccardo, il <strong>frontend</strong> è tutto quello che gira nel browser del visitatore (HTML, CSS, JavaScript: quello che hai imparato finora). Il <strong>backend</strong> è un programma che gira su un <strong>server</strong>, un computer sempre acceso da qualche parte nel mondo. Il visitatore non lo vede mai: gli parla solo attraverso dei messaggi.</p>
+        <p class="es">Ricardo, el <strong>frontend</strong> es todo lo que corre en el navegador del visitante (HTML, CSS, JavaScript: lo que aprendiste hasta ahora). El <strong>backend</strong> es un programa que corre en un <strong>servidor</strong>, una computadora siempre encendida en algún lugar del mundo. El visitante nunca lo ve: solo le habla mediante mensajes.</p>
+      </div>
+
+      <h2><span class="it">1. Il ristorante: chi fa cosa</span><span class="es">1. El restaurante: quién hace qué</span></h2>
+      <div class="diagram-box">
+        <div class="diagram-step"><div class="big">🪑</div><strong><span class="it">Sala = Frontend</span><span class="es">Salón = Frontend</span></strong><p><span class="it">Quello che il cliente vede e tocca: tavoli, menu, pulsanti</span><span class="es">Lo que el cliente ve y toca: mesas, menú, botones</span></p></div>
+        <div class="diagram-arrow">➔</div>
+        <div class="diagram-step"><div class="big">🧑‍🍳</div><strong><span class="it">Cameriere = API</span><span class="es">Mozo = API</span></strong><p><span class="it">Porta gli ordini in cucina e riporta i piatti</span><span class="es">Lleva los pedidos a la cocina y trae los platos</span></p></div>
+        <div class="diagram-arrow">➔</div>
+        <div class="diagram-step"><div class="big">🔥</div><strong><span class="it">Cucina = Backend</span><span class="es">Cocina = Backend</span></strong><p><span class="it">Controlla l'ordine, prepara, decide le regole</span><span class="es">Controla el pedido, prepara, decide las reglas</span></p></div>
+        <div class="diagram-arrow">➔</div>
+        <div class="diagram-step"><div class="big">🗄️</div><strong><span class="it">Dispensa = Database</span><span class="es">Despensa = Base de datos</span></strong><p><span class="it">Dove tutto resta conservato (Livello 1, SQL)</span><span class="es">Donde todo queda guardado (Nivel 1, SQL)</span></p></div>
+      </div>
+      <p class="it">Il cliente non entra mai in cucina e non apre la dispensa: chiede al cameriere. Allo stesso modo il browser non tocca mai il database: chiede al backend tramite l'<strong>API</strong>, cioè l'elenco delle "richieste" che il server accetta.</p>
+      <p class="es">El cliente nunca entra a la cocina ni abre la despensa: le pide al mozo. Del mismo modo, el navegador nunca toca la base de datos: le pide al backend mediante la <strong>API</strong>, es decir, la lista de "pedidos" que el servidor acepta.</p>
+
+      <h2><span class="it">2. Cosa fa il backend (e perché non si fa nel browser)</span><span class="es">2. Qué hace el backend (y por qué no se hace en el navegador)</span></h2>
+      <ul class="it">
+        <li><strong>Riceve e ricontrolla i dati</strong> dei moduli (prenotazioni, contatti, ordini).</li>
+        <li><strong>Salva e legge dal database</strong> con le query SQL che conosci già.</li>
+        <li><strong>Login e password:</strong> verifica chi sei e cosa puoi vedere.</li>
+        <li><strong>Email, pagamenti, notifiche:</strong> parla con altri servizi usando chiavi segrete.</li>
+      </ul>
+      <ul class="es">
+        <li><strong>Recibe y vuelve a controlar los datos</strong> de los formularios (reservas, contactos, pedidos).</li>
+        <li><strong>Guarda y lee de la base de datos</strong> con las consultas SQL que ya conoces.</li>
+        <li><strong>Login y contraseñas:</strong> verifica quién eres y qué puedes ver.</li>
+        <li><strong>Emails, pagos, notificaciones:</strong> habla con otros servicios usando claves secretas.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="callout-title">⚠️ <span class="it">Perché non tutto nel browser?</span><span class="es">¿Por qué no todo en el navegador?</span></div>
+        <p class="it">Ricordi F12 (Livello 1)? <strong>Chiunque può leggere e modificare</strong> l'HTML e il JavaScript della pagina. Quindi password, chiavi segrete e regole importanti ("massimo 12 persone", "solo l'admin può cancellare") devono stare sul server, dove il visitatore non può arrivare.</p>
+        <p class="es">¿Te acuerdas de F12 (Nivel 1)? <strong>Cualquiera puede leer y modificar</strong> el HTML y el JavaScript de la página. Por eso las contraseñas, claves secretas y reglas importantes ("máximo 12 personas", "solo el admin puede borrar") tienen que estar en el servidor, donde el visitante no puede llegar.</p>
+      </div>
+
+      <h2><span class="it">3. Come si parlano: richiesta e risposta</span><span class="es">3. Cómo se hablan: pedido y respuesta</span></h2>
+      <p class="it">Ogni volta il browser manda una <strong>richiesta</strong> (request) con un <strong>metodo</strong> e un <strong>indirizzo</strong>; il server risponde con un <strong>codice di stato</strong> e dei dati in formato <strong>JSON</strong>.</p>
+      <p class="es">Cada vez el navegador manda un <strong>pedido</strong> (request) con un <strong>método</strong> y una <strong>dirección</strong>; el servidor responde con un <strong>código de estado</strong> y datos en formato <strong>JSON</strong>.</p>
+      <div class="table-wrap"><table class="simple">
+        <tr><th><span class="it">Metodo</span><span class="es">Método</span></th><th><span class="it">Significa</span><span class="es">Significa</span></th><th><span class="it">Come in SQL</span><span class="es">Como en SQL</span></th></tr>
+        <tr><td><code>GET</code></td><td><span class="it">"Dammi dei dati" (leggere)</span><span class="es">"Dame datos" (leer)</span></td><td><code>SELECT</code></td></tr>
+        <tr><td><code>POST</code></td><td><span class="it">"Salva questa cosa nuova" (creare)</span><span class="es">"Guarda esto nuevo" (crear)</span></td><td><code>INSERT</code></td></tr>
+        <tr><td><code>PUT</code></td><td><span class="it">"Modifica questa cosa"</span><span class="es">"Modifica esto"</span></td><td><code>UPDATE</code></td></tr>
+        <tr><td><code>DELETE</code></td><td><span class="it">"Cancella questa cosa"</span><span class="es">"Borra esto"</span></td><td><code>DELETE</code></td></tr>
+      </table></div>
+      <div class="table-wrap"><table class="simple">
+        <tr><th><span class="it">Codice</span><span class="es">Código</span></th><th><span class="it">Vuol dire</span><span class="es">Quiere decir</span></th><th><span class="it">Al ristorante</span><span class="es">En el restaurante</span></th></tr>
+        <tr><td><strong style="color:#059669">200</strong> OK</td><td><span class="it">Tutto bene, ecco i dati</span><span class="es">Todo bien, acá están los datos</span></td><td><span class="it">"Ecco il suo piatto"</span><span class="es">"Acá está su plato"</span></td></tr>
+        <tr><td><strong style="color:#059669">201</strong> Created</td><td><span class="it">Creato e salvato</span><span class="es">Creado y guardado</span></td><td><span class="it">"Prenotazione segnata"</span><span class="es">"Reserva anotada"</span></td></tr>
+        <tr><td><strong style="color:#d97706">400</strong> Bad Request</td><td><span class="it">Hai mandato dati sbagliati</span><span class="es">Mandaste datos incorrectos</span></td><td><span class="it">"Non abbiamo tavoli da 30"</span><span class="es">"No tenemos mesas para 30"</span></td></tr>
+        <tr><td><strong style="color:#dc2626">401</strong> Unauthorized</td><td><span class="it">Devi fare il login</span><span class="es">Tienes que iniciar sesión</span></td><td><span class="it">"In cucina entra solo il personale"</span><span class="es">"A la cocina solo entra el personal"</span></td></tr>
+        <tr><td><strong style="color:#dc2626">404</strong> Not Found</td><td><span class="it">Quella cosa non esiste</span><span class="es">Eso no existe</span></td><td><span class="it">"Questo piatto non è nel menu"</span><span class="es">"Ese plato no está en el menú"</span></td></tr>
+        <tr><td><strong style="color:#7c3aed">500</strong> Server Error</td><td><span class="it">Errore nel codice del server</span><span class="es">Error en el código del servidor</span></td><td><span class="it">"Si è rotto il forno"</span><span class="es">"Se rompió el horno"</span></td></tr>
+      </table></div>
+      <p class="it"><strong>JSON</strong> è il modo in cui viaggiano i dati: assomiglia agli oggetti di JavaScript, con nomi e valori tra virgolette.</p>
+      <p class="es"><strong>JSON</strong> es la forma en que viajan los datos: se parece a los objetos de JavaScript, con nombres y valores entre comillas.</p>
+      <div class="code-container"><span class="code-badge">JSON</span><pre><code>{
+  "cliente": "Riccardo",
+  "data": "2026-12-20",
+  "persone": 4
+}</code></pre><button type="button" class="copy-btn">Copia</button></div>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-title">🧪 <span class="it">Simulatore: parla con un server (finto, ma che si comporta come uno vero)</span><span class="es">Simulador: habla con un servidor (falso, pero que se comporta como uno real)</span></span>
+          <button type="button" class="btn ghost sm" id="api-reset"><span class="it">↺ Ripristina dati</span><span class="es">↺ Restablecer datos</span></button></div>
+        <p class="muted it">È il backend di una pizzeria. Scegli una richiesta, premi "Invia" e guarda il viaggio: browser → server → database → risposta.</p>
+        <p class="muted es">Es el backend de una pizzería. Elige un pedido, presiona "Enviar" y mira el viaje: navegador → servidor → base de datos → respuesta.</p>
+        <div class="api-sim">
+          <div class="api-req">
+            <div class="lab-label"><span class="it">1. La tua richiesta</span><span class="es">1. Tu pedido</span></div>
+            <div class="api-presets" id="api-presets"></div>
+            <div class="api-line">
+              <select id="api-method" aria-label="Metodo"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+              <input id="api-url" type="text" value="/api/menu" spellcheck="false" aria-label="URL">
+            </div>
+            <div class="lab-label" id="api-body-label"><span class="it">Dati da inviare (JSON)</span><span class="es">Datos a enviar (JSON)</span></div>
+            <textarea id="api-body" class="api-body" spellcheck="false"></textarea>
+            <button type="button" class="btn green" id="api-send" style="width:100%;justify-content:center">▶ <span class="it">Invia richiesta</span><span class="es">Enviar pedido</span></button>
+          </div>
+          <div class="api-res">
+            <div class="api-flow" id="api-flow">
+              <div class="api-node" data-n="0"><span>💻</span><small><span class="it">Browser</span><span class="es">Navegador</span></small></div>
+              <div class="api-wire" data-w="0"></div>
+              <div class="api-node" data-n="1"><span>🖥️</span><small>Server</small></div>
+              <div class="api-wire" data-w="1"></div>
+              <div class="api-node" data-n="2"><span>🗄️</span><small>Database</small></div>
+            </div>
+            <div class="lab-label"><span class="it">2. La risposta del server</span><span class="es">2. La respuesta del servidor</span></div>
+            <div class="api-status" id="api-status">—</div>
+            <pre class="api-json" id="api-json"></pre>
+            <div class="lab-label"><span class="it">3. Cosa ha fatto il server, passo per passo</span><span class="es">3. Qué hizo el servidor, paso a paso</span></div>
+            <ol class="api-log" id="api-log"></ol>
+          </div>
+        </div>
+        <div class="lab-label" style="margin-top:12px"><span class="it">La tabella "prenotazioni" nel database (in tempo reale)</span><span class="es">La tabla "prenotazioni" en la base de datos (en tiempo real)</span></div>
+        <div class="sql-result" style="border-radius:8px;border:1px solid var(--border)"><table class="db-table" id="api-db"></table></div>
+      </div>
+
+      <h2><span class="it">4. Il frontend chiama il backend: fetch()</span><span class="es">4. El frontend llama al backend: fetch()</span></h2>
+      <p class="it">Nel browser, la richiesta si manda con <code>fetch</code>. È lo stesso JavaScript che conosci: qui manda la prenotazione e mostra la risposta del server.</p>
+      <p class="es">En el navegador, el pedido se manda con <code>fetch</code>. Es el mismo JavaScript que conoces: acá manda la reserva y muestra la respuesta del servidor.</p>
+      <div class="code-container"><span class="code-badge">JavaScript · Frontend</span><pre><code><span class="c-com">// Quando il modulo viene inviato...</span>
+document.getElementById("modulo").addEventListener("submit", async function (evento) {
+  evento.preventDefault();                          <span class="c-com">// niente ricarica della pagina</span>
+
+  const dati = {
+    cliente: document.getElementById("nome").value,
+    data: document.getElementById("data").value,
+    persone: Number(document.getElementById("persone").value)
+  };
+
+  const risposta = await fetch("/api/prenotazioni", {   <span class="c-com">// 1. la richiesta</span>
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dati)                       <span class="c-com">// oggetto → testo JSON</span>
+  });
+  const risultato = await risposta.json();          <span class="c-com">// 2. la risposta</span>
+
+  if (risposta.ok) alert("Prenotazione confermata! Numero " + risultato.id);
+  else alert("Errore: " + risultato.errore);
+});</code></pre><button type="button" class="copy-btn">Copia</button></div>
+      <p class="it"><code>async</code> e <code>await</code> vogliono dire: "aspetta la risposta del server prima di andare avanti" (il viaggio su internet richiede qualche millisecondo).</p>
+      <p class="es"><code>async</code> y <code>await</code> quieren decir: "espera la respuesta del servidor antes de seguir" (el viaje por internet tarda algunos milisegundos).</p>
+
+      <h2><span class="it">5. Il server: le tue prime righe di backend</span><span class="es">5. El servidor: tus primeras líneas de backend</span></h2>
+      <p class="it">Buona notizia: con <strong>Node.js</strong> il backend si scrive in <strong>JavaScript</strong>, lo stesso linguaggio che già usi. Questo è un server vero e completo (con la libreria <em>Express</em>) che fa quello che hai provato nel simulatore:</p>
+      <p class="es">Buena noticia: con <strong>Node.js</strong> el backend se escribe en <strong>JavaScript</strong>, el mismo lenguaje que ya usas. Este es un servidor real y completo (con la librería <em>Express</em>) que hace lo que probaste en el simulador:</p>
+      <div class="code-container"><span class="code-badge">Node.js · Backend · server.js</span><pre><code>const express = require("express");
+const app = express();
+app.use(express.json());                  <span class="c-com">// capisce i dati JSON in arrivo</span>
+app.use(express.static("public"));        <span class="c-com">// serve il tuo sito (cartella public)</span>
+
+const prenotazioni = [];                  <span class="c-com">// per ora in memoria; poi un database</span>
+
+<span class="c-com">// GET: leggere</span>
+app.get("/api/prenotazioni", (req, res) =&gt; {
+  res.json(prenotazioni);                 <span class="c-com">// risponde 200 con la lista</span>
+});
+
+<span class="c-com">// POST: creare (il server RICONTROLLA sempre i dati!)</span>
+app.post("/api/prenotazioni", (req, res) =&gt; {
+  const { cliente, data, persone } = req.body;
+  if (!cliente || !data) return res.status(400).json({ errore: "Nome e data obbligatori" });
+  if (persone &lt; 1 || persone &gt; 12) return res.status(400).json({ errore: "Da 1 a 12 persone" });
+
+  const nuova = { id: prenotazioni.length + 1, cliente, data, persone };
+  prenotazioni.push(nuova);
+  res.status(201).json(nuova);            <span class="c-com">// 201 = creato</span>
+});
+
+app.listen(3000, () =&gt; console.log("Server acceso su http://localhost:3000"));</code></pre><button type="button" class="copy-btn">Copia</button></div>
+
+      <div class="callout mentor">
+        <div class="callout-title">💻 <span class="it">Provalo sul tuo computer in 5 passi</span><span class="es">Pruébalo en tu computadora en 5 pasos</span></div>
+        <ol class="it">
+          <li>Installa <strong>Node.js</strong> da <em>nodejs.org</em> (versione LTS).</li>
+          <li>Crea una cartella <code>mio-backend</code> e aprila in VS Code. Apri il terminale (menu <em>Terminale → Nuovo terminale</em>).</li>
+          <li>Scrivi <code>npm init -y</code> e poi <code>npm install express</code>.</li>
+          <li>Crea il file <code>server.js</code> e incolla il codice qui sopra. Crea anche una cartella <code>public</code> con dentro un <code>index.html</code>.</li>
+          <li>Scrivi <code>node server.js</code> e apri <em>http://localhost:3000</em> nel browser. Per vedere le prenotazioni: <em>http://localhost:3000/api/prenotazioni</em>. Per spegnere il server: <strong>Ctrl+C</strong>.</li>
+        </ol>
+        <ol class="es">
+          <li>Instala <strong>Node.js</strong> desde <em>nodejs.org</em> (versión LTS).</li>
+          <li>Crea una carpeta <code>mi-backend</code> y ábrela en VS Code. Abre la terminal (menú <em>Terminal → Nueva terminal</em>).</li>
+          <li>Escribe <code>npm init -y</code> y después <code>npm install express</code>.</li>
+          <li>Crea el archivo <code>server.js</code> y pega el código de arriba. Crea también una carpeta <code>public</code> con un <code>index.html</code> adentro.</li>
+          <li>Escribe <code>node server.js</code> y abre <em>http://localhost:3000</em> en el navegador. Para ver las reservas: <em>http://localhost:3000/api/prenotazioni</em>. Para apagar el servidor: <strong>Ctrl+C</strong>.</li>
+        </ol>
+        <p class="it"><em>localhost</em> vuol dire "questo stesso computer": il tuo PC fa da server solo per te.</p>
+        <p class="es"><em>localhost</em> quiere decir "esta misma computadora": tu PC hace de servidor solo para ti.</p>
+      </div>
+
+      <p class="it"><strong>E il PHP?</strong> Molti hosting economici (come Aruba o Hostinger) usano <strong>PHP</strong>: un file <code>.php</code> sul server fa lo stesso lavoro. Stessa idea, altra lingua:</p>
+      <p class="es"><strong>¿Y PHP?</strong> Muchos hostings económicos (como Aruba o Hostinger) usan <strong>PHP</strong>: un archivo <code>.php</code> en el servidor hace el mismo trabajo. Misma idea, otro idioma:</p>
+      <div class="code-container"><span class="code-badge">PHP · prenota.php</span><pre><code>&lt;?php
+$dati = json_decode(file_get_contents("php://input"), true);   <span class="c-com">// legge il JSON</span>
+if (empty($dati["cliente"])) {
+  http_response_code(400);
+  echo json_encode(["errore" =&gt; "Nome obbligatorio"]);
+  exit;
+}
+<span class="c-com">// ...qui l'INSERT INTO prenotazioni nel database...</span>
+http_response_code(201);
+echo json_encode(["ok" =&gt; true]);</code></pre><button type="button" class="copy-btn">Copia</button></div>
+
+      <div class="callout security">
+        <div class="callout-title">🔒 <span class="it">Le 4 regole d'oro della sicurezza nel backend</span><span class="es">Las 4 reglas de oro de la seguridad en el backend</span></div>
+        <ul class="it">
+          <li><strong>Non fidarti mai dei dati che arrivano:</strong> ricontrolla tutto sul server, anche se il browser ha già validato.</li>
+          <li><strong>Password mai in chiaro:</strong> si salvano "trasformate" (hash, es. con <em>bcrypt</em>), così nemmeno tu puoi leggerle.</li>
+          <li><strong>Segreti fuori dal codice:</strong> chiavi e password del database vanno in un file <code>.env</code> che non si pubblica mai.</li>
+          <li><strong>Sempre HTTPS:</strong> il lucchetto nel browser cifra i dati mentre viaggiano.</li>
+        </ul>
+        <ul class="es">
+          <li><strong>Nunca confíes en los datos que llegan:</strong> vuelve a controlar todo en el servidor, aunque el navegador ya haya validado.</li>
+          <li><strong>Contraseñas nunca en texto plano:</strong> se guardan "transformadas" (hash, ej. con <em>bcrypt</em>), así ni siquiera tú puedes leerlas.</li>
+          <li><strong>Secretos fuera del código:</strong> las claves y contraseñas de la base van en un archivo <code>.env</code> que nunca se publica.</li>
+          <li><strong>Siempre HTTPS:</strong> el candado del navegador cifra los datos mientras viajan.</li>
+        </ul>
+      </div>
+
+      <h2><span class="it">6. Da dove continuare</span><span class="es">6. Por dónde seguir</span></h2>
+      <div class="cards-grid">
+        <div class="card"><div class="card-head"><div class="card-icon">🟩</div><div><strong>Node.js + Express</strong><br><span class="badge">JavaScript</span></div></div>
+          <p class="it">Lo stesso linguaggio del frontend. Il passo più naturale per te.</p><p class="es">El mismo lenguaje del frontend. El paso más natural para ti.</p>
+          <span class="ideal"><span class="it">✓ Ideale per: iniziare subito, API, app</span><span class="es">✓ Ideal para: empezar ya, APIs, apps</span></span></div>
+        <div class="card"><div class="card-head"><div class="card-icon">🐘</div><div><strong>PHP</strong><br><span class="badge">Hosting classici</span></div></div>
+          <p class="it">Funziona su quasi tutti gli hosting economici. È la base di WordPress.</p><p class="es">Funciona en casi todos los hostings económicos. Es la base de WordPress.</p>
+          <span class="ideal"><span class="it">✓ Ideale per: siti di clienti su hosting condivisi</span><span class="es">✓ Ideal para: sitios de clientes en hostings compartidos</span></span></div>
+        <div class="card"><div class="card-head"><div class="card-icon">🐍</div><div><strong>Python</strong><br><span class="badge">Flask / Django</span></div></div>
+          <p class="it">Molto leggibile, usatissimo anche per dati e intelligenza artificiale.</p><p class="es">Muy legible, muy usado también para datos e inteligencia artificial.</p>
+          <span class="ideal"><span class="it">✓ Ideale per: progetti con dati e automazioni</span><span class="es">✓ Ideal para: proyectos con datos y automatizaciones</span></span></div>
+        <div class="card"><div class="card-head"><div class="card-icon">⚡</div><div><strong><span class="it">Backend già pronti</span><span class="es">Backends ya listos</span></strong><br><span class="badge">Supabase / Firebase</span></div></div>
+          <p class="it">Database, login e API già fatti: tu scrivi solo il frontend. Ottimi per prototipi.</p><p class="es">Base de datos, login y API ya hechos: tú solo escribes el frontend. Excelentes para prototipos.</p>
+          <span class="ideal"><span class="it">✓ Ideale per: app veloci senza gestire server</span><span class="es">✓ Ideal para: apps rápidas sin manejar servidores</span></span></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-title">🎯 <span class="it">Sfida: diventa il cameriere del server</span><span class="es">Desafío: conviértete en el mozo del servidor</span></div>
+        <ul class="checklist" data-key="l3-s4">
+          <li><label><input type="checkbox"><span><span class="it">Nel simulatore leggi il menu con <code>GET /api/menu</code>.</span><span class="es">En el simulador lee el menú con <code>GET /api/menu</code>.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Crea una prenotazione a tuo nome con <code>POST</code> e trovala nella tabella del database.</span><span class="es">Crea una reserva a tu nombre con <code>POST</code> y encuéntrala en la tabla de la base de datos.</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Prova a prenotare per 30 persone: che codice ti dà il server? Perché è il server a bloccarti?</span><span class="es">Prueba reservar para 30 personas: ¿qué código te da el servidor? ¿Por qué es el servidor el que te frena?</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Cancella una prenotazione con <code>DELETE</code> e prova ad aprire <code>/api/admin</code>: cosa significa 401?</span><span class="es">Borra una reserva con <code>DELETE</code> y prueba abrir <code>/api/admin</code>: ¿qué significa 401?</span></span></label></li>
+          <li><label><input type="checkbox"><span><span class="it">Bonus: installa Node.js e accendi il tuo primo server su localhost.</span><span class="es">Bonus: instala Node.js y enciende tu primer servidor en localhost.</span></span></label></li>
+        </ul>
+      </div>
+
+      <div data-quiz="4"></div>
+      <button type="button" class="btn btn-next-module" data-go="5"><span class="it">Vai al Diploma del Livello 3 ➔</span><span class="es">Ir al Diploma del Nivel 3 ➔</span></button>
+    </section>
+
+    <!-- ============ SEZIONE 6: DIPLOMA ============ -->
+    <section class="module-card" data-done="final" hidden>
+      <div class="certificate-card">
+        <div style="font-size:3.4rem">⚡</div>
+        <h1 style="color:var(--primary)"><span class="it">Certificato di Interattività Web — Livello 3</span><span class="es">Certificado de Interactividad Web — Nivel 3</span></h1>
+        <p class="lead"><span class="it">Variabili, funzioni, eventi, DOM, validazione e basi del backend</span><span class="es">Variables, funciones, eventos, DOM, validación y bases del backend</span></p>
+        <div class="cert-name">Riccardo</div>
+        <p style="max-width:620px;margin:0 auto"><span class="it">Ha completato il <strong>Livello 3</strong> imparando a dare vita agli elementi web, gestire gli eventi dell'utente, controllare i dati dei moduli e capire come lavora il backend dietro le quinte.</span><span class="es">Completó el <strong>Nivel 3</strong> aprendiendo a dar vida a los elementos web, manejar los eventos del usuario, controlar los datos de los formularios y entender cómo trabaja el backend detrás de escena.</span></p>
+        <div class="cert-signs">
+          <div><div>Riccardo</div><small>Interactive Developer</small></div>
+          <div><div>Mentore 🇦🇷</div><small><span class="it">Docente & Guida</span><span class="es">Docente & Guía</span></small></div>
+        </div>
+        <div class="cert-status no-print"></div>
+        <div class="btn-row no-print" style="justify-content:center;margin-top:2rem">
+          <button type="button" class="btn" onclick="window.print()">🖨️ <span class="it">Stampa o Salva PDF</span><span class="es">Imprimir o Guardar PDF</span></button>
+          <a href="modulo4.html" class="btn green">🚀 <span class="it">Passa al Livello 4: Progetto Finale ➔</span><span class="es">Pasar al Nivel 4: Proyecto Final ➔</span></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" role="status"></div>
+  <div id="modal"><div class="box">
+    <strong id="modal-title"></strong>
+    <textarea id="modal-text" readonly></textarea>
+    <button type="button" class="btn" onclick="document.getElementById('modal').classList.remove('show')">OK</button>
+  </div></div>
+
+  <script>
+const PAGE = { id: "l3", title: { it: 'Livello 3: JavaScript & Backend — Corso di Riccardo', es: 'Nivel 3: JavaScript & Backend — Curso de Ricardo' } };
+/* ===== Motore comune del corso (Riccardo) ===== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage non disponibile */ } }
+};
+let LANG = store.get('riccardo_lang_v2', 'it');
+if (LANG !== 'it' && LANG !== 'es') LANG = 'it';
+const STATE_KEY = 'riccardo_' + PAGE.id + '_v2';
+const state = Object.assign({ done: {}, answers: {}, checks: {}, last: 0, labs: {} }, store.get(STATE_KEY, {}));
+const save = () => store.set(STATE_KEY, state);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const tr = (it, es) => (LANG === 'es' ? es : it);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sections = () => $$('section.module-card');
+let current = 0;
+
+/* ---------- Lingua ---------- */
+function setLanguage(lang) {
+  LANG = lang;
+  store.set('riccardo_lang_v2', lang);
+  document.documentElement.lang = lang;
+  document.title = tr(PAGE.title.it, PAGE.title.es);
+  $$('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  $$('[data-ph-it]').forEach(el => { el.placeholder = lang === 'es' ? el.dataset.phEs : el.dataset.phIt; });
+  $$('.copy-btn').forEach(b => { b.textContent = tr('Copia', 'Copiar'); });
+  $$('.cert-name').forEach(el => { el.textContent = tr('Riccardo', 'Ricardo'); });
+  renderAllQuizzes();
+  updateProgress();
+  if (typeof PAGE.onLang === 'function') PAGE.onLang(lang);
+  if (CE.open) renderChapterEnd();
+}
+
+/* ---------- Navigazione tra sezioni ---------- */
+function showSection(i, scroll = true) {
+  const secs = sections();
+  i = Math.max(0, Math.min(secs.length - 1, Number(i) || 0));
+  current = i;
+  secs.forEach((s, k) => { s.hidden = k !== i; s.classList.toggle('printing', k === i); });
+  $$('.nav-item').forEach((n, k) => n.classList.toggle('active', k === i));
+  const nl = $('.nav-list'), an = $$('.nav-item')[i];
+  if (nl && an && nl.scrollWidth > nl.clientWidth) nl.scrollLeft = an.parentElement.offsetLeft - 10;
+  state.last = i; save();
+  if (secs[i].dataset.done === 'visit') markDone(i);
+  addSummaryButton(secs[i], i);
+  if (typeof PAGE.onShow === 'function') PAGE.onShow(i);
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) { }
+}
+function markDone(i) {
+  if (!state.done[i]) { state.done[i] = true; save(); }
+  updateProgress();
+}
+function updateProgress() {
+  const secs = sections();
+  const finalIdx = secs.findIndex(s => s.dataset.done === 'final');
+  const others = secs.map((s, k) => k).filter(k => k !== finalIdx);
+  const allOthers = others.every(k => state.done[k]);
+  if (finalIdx >= 0) state.done[finalIdx] = allOthers;
+  const count = secs.filter((s, k) => state.done[k]).length;
+  const pct = Math.round(count / secs.length * 100);
+  const pe = $('#progress-percent'); if (pe) pe.textContent = pct + '%';
+  const pf = $('#progress-fill'); if (pf) pf.style.width = pct + '%';
+  $$('.nav-item').forEach((n, k) => n.classList.toggle('completed', !!state.done[k]));
+  const missing = others.filter(k => !state.done[k]).length;
+  $$('.cert-status').forEach(el => {
+    el.classList.toggle('ok', allOthers);
+    el.textContent = allOthers
+      ? tr('✅ Tutte le sezioni completate: il diploma è meritato!', '✅ Todas las secciones completadas: ¡el diploma está merecido!')
+      : tr(`Ti mancano ancora ${missing} sezioni (rispondi bene ai quiz o visita la sezione) per completare il livello.`,
+           `Todavía te faltan ${missing} secciones (responde bien los quiz o visita la sección) para completar el nivel.`);
+  });
+}
+
+/* ---------- Quiz ---------- */
+function renderAllQuizzes() { $$('[data-quiz]').forEach(el => renderQuiz(el)); }
+function renderQuiz(el) {
+  const sec = el.dataset.quiz;
+  const qs = (PAGE.quiz || {})[sec] || [];
+  const ans = state.answers[sec] || {};
+  const checked = !!(state.answers[sec] && state.answers[sec]._checked);
+  let h = `<div class="quiz-title">📝 ${tr('Verifica Rapida', 'Comprobación Rápida')} <span class="muted">(${qs.length} ${tr('domande', 'preguntas')})</span></div>`;
+  qs.forEach((q, qi) => {
+    h += `<div class="question-block"><div class="question-text">${qi + 1}. ${esc(tr(q.q[0], q.q[1]))}</div><div class="options-list">`;
+    q.o.forEach((o, oi) => {
+      let cls = ans[qi] === oi ? 'selected' : '';
+      if (checked && ans[qi] !== undefined) {
+        if (oi === q.c && ans[qi] === oi) cls = 'correct';
+        else if (ans[qi] === oi) cls = 'wrong';
+      }
+      h += `<button type="button" class="option-btn ${cls}" data-q="${qi}" data-o="${oi}">${esc(tr(o[0], o[1]))}</button>`;
+    });
+    h += `</div>`;
+    if (checked && ans[qi] !== undefined) {
+      const ok = ans[qi] === q.c;
+      h += `<div class="feedback-box ${ok ? 'correct' : 'wrong'}">${ok ? '✅ ' : '❌ '}${esc(ok ? tr(q.e[0], q.e[1]) : tr(q.w ? q.w[0] : 'Non è questa. Rileggi la spiegazione sopra e riprova.', q.w ? q.w[1] : 'No es esa. Relee la explicación de arriba y reintenta.'))}</div>`;
+    }
+    h += `</div>`;
+  });
+  const score = qs.filter((q, qi) => ans[qi] === q.c).length;
+  h += `<div class="quiz-submit-row"><button type="button" class="btn" data-check>${tr('Verifica Risposte', 'Verificar Respuestas')}</button>`;
+  if (checked) h += `<span class="score-badge">${score}/${qs.length} ${tr('corrette', 'correctas')}${score === qs.length ? ' 🎉' : ''}</span>`;
+  h += `</div>`;
+  el.innerHTML = h;
+  el.classList.add('quiz-container');
+}
+document.addEventListener('click', e => {
+  const opt = e.target.closest('[data-quiz] .option-btn');
+  if (opt) {
+    const sec = opt.closest('[data-quiz]').dataset.quiz;
+    state.answers[sec] = state.answers[sec] || {};
+    state.answers[sec][opt.dataset.q] = Number(opt.dataset.o);
+    state.answers[sec]._checked = false;
+    save(); renderQuiz(opt.closest('[data-quiz]'));
+    return;
+  }
+  const chk = e.target.closest('[data-quiz] [data-check]');
+  if (chk) {
+    const box = chk.closest('[data-quiz]'); const sec = box.dataset.quiz;
+    const qs = PAGE.quiz[sec]; const ans = state.answers[sec] || {};
+    const answered = qs.filter((q, qi) => ans[qi] !== undefined).length;
+    if (answered < qs.length) { toast(tr('Rispondi a tutte le domande prima di verificare!', '¡Responde todas las preguntas antes de verificar!')); return; }
+    ans._checked = true; state.answers[sec] = ans;
+    if (qs.every((q, qi) => ans[qi] === q.c)) { markDone(Number(sec)); toast(tr('Perfetto! Sezione completata ✓', '¡Perfecto! Sección completada ✓')); }
+    save(); renderQuiz(box);
+    return;
+  }
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    // Pulsante "Avanti" alla fine di un capitolo: prima il popup con il riassunto
+    if (go.classList.contains('btn-next-module') && hasSummary(current)) { openChapterEnd(current, Number(go.dataset.go), 'end'); return; }
+    showSection(go.dataset.go); return;
+  }
+  const sb = e.target.closest('[data-summary-open]');
+  if (sb) { openChapterEnd(current, current + 1, 'preview'); return; }
+  const lb = e.target.closest('.lang-btn');
+  if (lb) { setLanguage(lb.dataset.lang); return; }
+  const cp = e.target.closest('.copy-btn');
+  if (cp) {
+    const src = cp.dataset.copyTarget ? $(cp.dataset.copyTarget) : (cp.parentElement.querySelector('.prompt-text.' + LANG) || cp.parentElement.querySelector('code, .prompt-text'));
+    const text = src ? (src.value !== undefined && src.tagName === 'TEXTAREA' ? src.value : src.innerText) : '';
+    copyText(text).then(ok => {
+      if (ok) { const old = cp.textContent; cp.textContent = tr('Copiato!', '¡Copiado!'); setTimeout(() => cp.textContent = old, 1400); }
+      else showModal(text, tr('Seleziona tutto il testo e copialo (Ctrl+C):', 'Selecciona todo el texto y cópialo (Ctrl+C):'));
+    });
+  }
+});
+
+/* ---------- Checklist delle sfide ---------- */
+function initChecklists() {
+  $$('.checklist[data-key]').forEach(ul => {
+    const key = ul.dataset.key;
+    const boxes = $$('input[type=checkbox]', ul);
+    const counter = document.createElement('div'); counter.className = 'challenge-count';
+    ul.after(counter);
+    const upd = () => {
+      const n = boxes.filter(b => b.checked).length;
+      counter.innerHTML = `<span class="it">Fatto: ${n}/${boxes.length}${n === boxes.length ? ' — Grande, Riccardo! 💪' : ''}</span><span class="es">Hecho: ${n}/${boxes.length}${n === boxes.length ? ' — ¡Genial, Ricardo! 💪' : ''}</span>`;
+    };
+    boxes.forEach((b, i) => {
+      b.checked = !!(state.checks[key] || {})[i];
+      b.addEventListener('change', () => { state.checks[key] = state.checks[key] || {}; state.checks[key][i] = b.checked; save(); upd(); });
+    });
+    upd();
+  });
+}
+
+/* ---------- Laboratori live (iframe isolato) ---------- */
+function initLabs() {
+  $$('.lab[data-lab]').forEach(lab => {
+    const id = lab.dataset.lab;
+    const ta = $('.lab-code', lab), frame = $('.lab-view', lab);
+    const original = ta.value;
+    if (state.labs[id] !== undefined) ta.value = state.labs[id];
+    let t;
+    const render = () => { frame.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;padding:12px;margin:0;color:#0f172a}</style></head><body>' + ta.value + '</body></html>'; };
+    ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { render(); state.labs[id] = ta.value; save(); }, 300); });
+    ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); } });
+    const reset = $('[data-lab-reset]', lab);
+    if (reset) reset.addEventListener('click', () => { ta.value = original; delete state.labs[id]; save(); render(); });
+    const run = $('[data-lab-run]', lab);
+    if (run) run.addEventListener('click', render);
+    $$('[data-lab-width]', lab).forEach(b => b.addEventListener('click', () => {
+      $$('[data-lab-width]', lab).forEach(x => x.classList.toggle('active', x === b));
+      frame.style.width = b.dataset.labWidth; frame.style.marginInline = 'auto'; frame.style.display = 'block';
+    }));
+    const dl = $('[data-lab-download]', lab);
+    if (dl) dl.addEventListener('click', () => downloadFile((lab.dataset.file || 'esercizio') + '.html',
+      '<!DOCTYPE html>\n<html lang="it">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Esercizio di Riccardo</title>\n</head>\n<body>\n' + ta.value + '\n</body>\n</html>\n'));
+    render();
+  });
+}
+
+/* ---------- Utilità: copia, scarica, toast, modale ---------- */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e2) { return false; }
+  }
+}
+function downloadFile(name, content) {
+  try {
+    const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(tr(`📥 File "${name}" scaricato: aprilo con doppio clic!`, `📥 Archivo "${name}" descargado: ¡ábrelo con doble clic!`));
+  } catch (e) {
+    showModal(content, tr(`Non riesco a scaricare: copia questo codice e salvalo come ${name}`, `No puedo descargar: copia este código y guárdalo como ${name}`));
+  }
+}
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function showModal(text, title) {
+  const m = $('#modal'); $('#modal-title').textContent = title; $('#modal-text').value = text;
+  m.classList.add('show'); $('#modal-text').select();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').classList.remove('show'); if (CE.open) closeChapterEnd(); } });
+
+/* ---------- Popup "Fine del capitolo" con riassunto ---------- */
+const CE = { open: false, from: 0, to: 1, mode: 'end', lastFocus: null };
+const contentSections = () => sections().filter(s => s.dataset.done !== 'final');
+function hasSummary(i) { return !!(PAGE.summary && PAGE.summary[i]); }
+function navLabel(i) {
+  const n = $$('.nav-item')[i]; if (!n) return '';
+  const sp = n.querySelector('span:not(.icon):not(.check) .' + LANG);
+  return sp ? sp.textContent : n.textContent.trim();
+}
+function addSummaryButton(sec, i) {
+  if (!hasSummary(i) || sec.querySelector('.summary-open')) return;
+  const tag = sec.querySelector('.module-tag'); if (!tag) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'summary-open no-print'; b.setAttribute('data-summary-open', '');
+  b.innerHTML = '📌 <span class="it">Riassunto del capitolo</span><span class="es">Resumen del capítulo</span>';
+  tag.after(b);
+}
+function ensureChapterEnd() {
+  if ($('#chapter-end')) return;
+  const d = document.createElement('div');
+  d.id = 'chapter-end'; d.className = 'ce-overlay no-print'; d.hidden = true;
+  d.innerHTML = '<div class="ce-card" role="dialog" aria-modal="true" aria-labelledby="ce-title"></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-ce-close]')) { closeChapterEnd(); return; }
+    if (e.target.closest('[data-ce-next]')) { const to = CE.to; closeChapterEnd(true); showSection(to); return; }
+    if (e.target.closest('[data-ce-quiz]')) {
+      closeChapterEnd();
+      const q = sections()[CE.from].querySelector('[data-quiz]');
+      if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  d.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeChapterEnd(); }
+    if (e.key === 'Tab') {                       // il focus resta dentro il popup
+      const f = $$('button, a[href]', d).filter(x => !x.disabled);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+}
+function openChapterEnd(from, to, mode) {
+  if (!hasSummary(from)) { if (mode === 'end') showSection(to); return; }
+  ensureChapterEnd();
+  Object.assign(CE, { open: true, from, to, mode, lastFocus: document.activeElement });
+  if (mode === 'end' && sections()[from].dataset.done === 'visit') markDone(from);
+  renderChapterEnd();
+  const d = $('#chapter-end'); d.hidden = false;
+  document.body.classList.add('ce-lock');
+  requestAnimationFrame(() => { d.classList.add('show'); const b = d.querySelector('[data-ce-next]') || d.querySelector('.ce-foot [data-ce-close]'); if (b) b.focus({ preventScroll: true }); });
+  if (mode === 'end') confetti(d.querySelector('.ce-card'));
+}
+function closeChapterEnd(silent) {
+  const d = $('#chapter-end'); if (!d) return;
+  CE.open = false; d.classList.remove('show'); document.body.classList.remove('ce-lock');
+  setTimeout(() => { if (!CE.open) d.hidden = true; }, 220);
+  if (!silent && CE.lastFocus && CE.lastFocus.focus) CE.lastFocus.focus({ preventScroll: true });
+}
+function renderChapterEnd() {
+  const d = $('#chapter-end'); if (!d) return;
+  const S = PAGE.summary[CE.from], T = S[LANG] || S.it;
+  const total = contentSections().length, n = CE.from + 1;
+  const secEl = sections()[CE.from], hasQuiz = !!secEl.querySelector('[data-quiz]');
+  const quizOk = !!state.done[CE.from];
+  const toFinal = sections()[CE.to] && sections()[CE.to].dataset.done === 'final';
+  const end = CE.mode === 'end';
+  const dots = Array.from({ length: total }, (_, k) => `<span class="ce-dot${k < n ? ' on' : ''}${k === CE.from ? ' cur' : ''}"></span>`).join('');
+  const eyebrow = end ? tr(`🏁 Fine del capitolo ${n}`, `🏁 Final del capítulo ${n}`) : tr(`📌 Riassunto del capitolo ${n}`, `📌 Resumen del capítulo ${n}`);
+  const quiz = !hasQuiz ? '' : quizOk
+    ? `<div class="ce-quiz ok">✅ ${tr('Quiz superato: capitolo completato!', '¡Quiz aprobado: capítulo completado!')}</div>`
+    : `<div class="ce-quiz todo"><span>📝 ${tr('Il quiz di questo capitolo non è ancora completo. Ti aiuta a fissare le idee (e a ottenere il diploma).', 'El quiz de este capítulo todavía no está completo. Te ayuda a fijar las ideas (y a conseguir el diploma).')}</span><button type="button" class="btn ghost sm" data-ce-quiz>${tr('Fai il quiz', 'Hacer el quiz')}</button></div>`;
+  const nextLbl = toFinal ? tr('Vai al diploma 🎓', 'Ir al diploma 🎓') : tr(`Avanti: capitolo ${n + 1}`, `Seguir: capítulo ${n + 1}`) + (navLabel(CE.to) ? ' · ' + esc(navLabel(CE.to).replace(/^\d+\.\s*/, '')) : '');
+  d.querySelector('.ce-card').innerHTML = `
+    <button type="button" class="ce-x" data-ce-close aria-label="${tr('Chiudi', 'Cerrar')}">×</button>
+    <div class="ce-head">
+      <div class="ce-badge"><span>${S.icon || '🏆'}</span></div>
+      <div class="ce-eyebrow">${eyebrow} ${tr('di', 'de')} ${total}</div>
+      <h2 id="ce-title">${esc(T.title)}</h2>
+      <div class="ce-dots" aria-label="${tr('Avanzamento', 'Avance')}">${dots}</div>
+    </div>
+    <div class="ce-body">
+      <div class="ce-block"><div class="ce-h">✅ ${tr('Cosa hai imparato', 'Qué aprendiste')}</div>
+        <ul class="ce-list">${T.points.map((p, k) => `<li style="--d:${k}">${p}</li>`).join('')}</ul></div>
+      <div class="ce-block"><div class="ce-h">🔑 ${tr('Parole chiave', 'Palabras clave')}</div>
+        <div class="ce-chips">${T.keys.map(k => `<span class="ce-chip">${esc(k)}</span>`).join('')}</div></div>
+      <div class="ce-tip"><div class="ce-h">💡 ${tr('Da ricordare', 'Para recordar')}</div><p>${T.tip}</p></div>
+      ${quiz}
+    </div>
+    <div class="ce-foot">
+      ${end ? `<button type="button" class="btn ghost" data-ce-close>↩ ${tr('Rileggi il capitolo', 'Releer el capítulo')}</button>
+               <button type="button" class="btn ce-next" data-ce-next>${nextLbl} ➔</button>`
+            : `<button type="button" class="btn ce-next" data-ce-close>${tr('Ho capito, torno al capitolo', 'Entendido, vuelvo al capítulo')}</button>`}
+    </div>`;
+}
+function confetti(host) {
+  if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  host.querySelectorAll('.ce-confetti').forEach(x => x.remove());
+  const box = document.createElement('div'); box.className = 'ce-confetti'; box.setAttribute('aria-hidden', 'true');
+  const colors = ['var(--primary)', 'var(--success)', '#f59e0b', '#ec4899', '#0ea5e9', 'var(--primary-soft)'];
+  for (let k = 0; k < 42; k++) {
+    const p = document.createElement('i');
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.background = colors[k % colors.length];
+    p.style.animationDelay = (Math.random() * .35) + 's';
+    p.style.animationDuration = (1.4 + Math.random() * 1.1) + 's';
+    p.style.setProperty('--x', ((Math.random() - .5) * 160) + 'px');
+    p.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    if (k % 3 === 0) p.style.borderRadius = '50%';
+    box.appendChild(p);
+  }
+  host.appendChild(box);
+  setTimeout(() => box.remove(), 2800);
+}
+
+/* ---------- Avvio ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  try { if (typeof PAGE.init === 'function') PAGE.init(); } catch (e) { console.error(e); }
+  initChecklists();
+  initLabs();
+  setLanguage(LANG);
+  const m = /^#s(\d+)$/.exec(location.hash);
+  showSection(m ? Number(m[1]) - 1 : state.last, false);
+});
+window.addEventListener('hashchange', () => {
+  const m = /^#s(\d+)$/.exec(location.hash);
+  if (m && Number(m[1]) - 1 !== current) showSection(Number(m[1]) - 1);
+});
+
+/* ===== Livello 3: dati e logica specifica ===== */
+PAGE.quiz = {
+  0: [
+    { q: ["Qual è il ruolo principale di JavaScript in un sito?", "¿Cuál es el rol principal de JavaScript en un sitio?"],
+      o: [["Dare interattività: rispondere alle azioni dell'utente e modificare la pagina al volo", "Dar interactividad: responder a las acciones del usuario y modificar la página al instante"],
+          ["Sostituire la connessione internet", "Reemplazar la conexión a internet"], ["Stampare fatture su carta", "Imprimir facturas en papel"]], c: 0,
+      e: ["Bravissimo! JavaScript rende la pagina viva senza ricaricarla.", "¡Excelente! JavaScript hace la página viva sin recargarla."] },
+    { q: ["Cos'è una variabile?", "¿Qué es una variable?"],
+      o: [["Un errore del codice", "Un error del código"], ["Una 'scatola' con un nome che contiene un valore", "Una 'caja' con un nombre que contiene un valor"], ["Un tipo di immagine", "Un tipo de imagen"]], c: 1,
+      e: ["Esatto: let prezzo = 8; crea la scatola 'prezzo' con dentro 8.", "Exacto: let prezzo = 8; crea la caja 'prezzo' con 8 adentro."] },
+    { q: ["Cosa fa document.getElementById(\"titolo\").textContent = \"Ciao\"?", "¿Qué hace document.getElementById(\"titolo\").textContent = \"Ciao\"?"],
+      o: [["Cambia il testo dell'elemento con id=\"titolo\" in \"Ciao\"", "Cambia el texto del elemento con id=\"titolo\" por \"Ciao\""], ["Crea un nuovo file", "Crea un archivo nuevo"], ["Cancella la pagina", "Borra la página"]], c: 0,
+      e: ["Perfetto: trovi l'elemento nel DOM e ne cambi il contenuto.", "Perfecto: encuentras el elemento en el DOM y cambias su contenido."] }
+  ],
+  1: [
+    { q: ["Quale attributo HTML esegue JavaScript al clic di un pulsante?", "¿Qué atributo HTML ejecuta JavaScript al hacer clic en un botón?"],
+      o: [['onclick="..."', 'onclick="..."'], ['href="..."', 'href="..."'], ['src="..."', 'src="..."']], c: 0,
+      e: ["Esatto! onclick dice al browser quale funzione eseguire.", "¡Exacto! onclick le dice al navegador qué función ejecutar."] },
+    { q: ["Perché nei progetti veri si preferisce addEventListener?", "¿Por qué en proyectos reales se prefiere addEventListener?"],
+      o: [["Perché è più colorato", "Porque es más colorido"], ["Perché tiene separati HTML e JavaScript e il codice resta ordinato", "Porque mantiene separados HTML y JavaScript y el código queda ordenado"], ["Perché funziona solo su Chrome", "Porque solo funciona en Chrome"]], c: 1,
+      e: ["Giusto: struttura in HTML, comportamento in JavaScript.", "Correcto: estructura en HTML, comportamiento en JavaScript."] },
+    { q: ["Quale evento si attiva a ogni lettera scritta in un campo?", "¿Qué evento se activa con cada letra escrita en un campo?"],
+      o: [["click", "click"], ["input", "input"], ["scroll", "scroll"]], c: 1,
+      e: ["Esatto: 'input' è perfetto per anteprime dal vivo.", "Exacto: 'input' es perfecto para vistas previas en vivo."] }
+  ],
+  2: [
+    { q: ["Come cambia JavaScript l'aspetto di un elemento al clic?", "¿Cómo cambia JavaScript el aspecto de un elemento al hacer clic?"],
+      o: [["Aggiunge o toglie una classe CSS (classList.toggle) o modifica .style", "Agrega o quita una clase CSS (classList.toggle) o modifica .style"], ["Formatta il disco", "Formatea el disco"], ["Manda un'email", "Manda un email"]], c: 0,
+      e: ["Centro! classList.toggle è lo standard per dark mode e animazioni.", "¡En el blanco! classList.toggle es el estándar para modo oscuro y animaciones."] },
+    { q: ["Nel contatore, a cosa serve Math.max(1, quantita + delta)?", "En el contador, ¿para qué sirve Math.max(1, quantita + delta)?"],
+      o: [["A non far scendere mai la quantità sotto 1", "Para que la cantidad nunca baje de 1"], ["A raddoppiare il prezzo", "Para duplicar el precio"], ["A cancellare il carrello", "Para vaciar el carrito"]], c: 0,
+      e: ["Esatto: prende il valore più grande tra 1 e il nuovo numero.", "Exacto: toma el valor más grande entre 1 y el número nuevo."] },
+    { q: ["Dove si prepara l'aspetto 'scuro' della card?", "¿Dónde se prepara el aspecto 'oscuro' de la tarjeta?"],
+      o: [["Nel CSS, con una classe come .dark", "En el CSS, con una clase como .dark"], ["Nel database", "En la base de datos"], ["Nel titolo della pagina", "En el título de la página"]], c: 0,
+      e: ["Giusto: CSS decide l'aspetto, JavaScript decide quando applicarlo.", "Correcto: el CSS decide el aspecto, JavaScript decide cuándo aplicarlo."] }
+  ],
+  3: [
+    { q: ["Cosa fa evento.preventDefault() in un submit?", "¿Qué hace evento.preventDefault() en un submit?"],
+      o: [["Blocca l'invio del modulo", "Bloquea el envío del formulario"], ["Invia il modulo due volte", "Envía el formulario dos veces"], ["Cancella il sito", "Borra el sitio"]], c: 0,
+      e: ["Esatto: così l'utente può correggere prima di inviare.", "Exacto: así el usuario puede corregir antes de enviar."] },
+    { q: ["La validazione JavaScript nel browser basta per proteggere il database?", "¿La validación con JavaScript en el navegador alcanza para proteger la base de datos?"],
+      o: [["Sì, sempre", "Sí, siempre"], ["No: aiuta l'utente, ma il server deve ricontrollare i dati", "No: ayuda al usuario, pero el servidor debe volver a controlar los datos"], ["Sì, se il sito è blu", "Sí, si el sitio es azul"]], c: 1,
+      e: ["Giusto: chiunque può aggirare il browser, il server è l'ultimo controllo.", "Correcto: cualquiera puede saltarse el navegador, el servidor es el último control."] },
+    { q: ["Quale attributo HTML rende obbligatorio un campo senza JavaScript?", "¿Qué atributo HTML hace obligatorio un campo sin JavaScript?"],
+      o: [["required", "required"], ["important", "important"], ["must", "must"]], c: 0,
+      e: ["Perfetto: required, type=\"email\" e minlength fanno già tanto lavoro.", "Perfecto: required, type=\"email\" y minlength ya hacen mucho trabajo."] }
+],
+  4: [
+    { q: ["Qual è la differenza tra frontend e backend?", "¿Cuál es la diferencia entre frontend y backend?"],
+      o: [["Il frontend gira nel browser del visitatore, il backend su un server che il visitatore non vede", "El frontend corre en el navegador del visitante, el backend en un servidor que el visitante no ve"],
+          ["Sono due nomi dello stesso file CSS", "Son dos nombres del mismo archivo CSS"], ["Il backend è solo la parte bassa della pagina", "El backend es solo la parte de abajo de la página"]], c: 0,
+      e: ["Esatto: sala (frontend) e cucina (backend).", "Exacto: salón (frontend) y cocina (backend)."] },
+    { q: ["Il browser vuole salvare una nuova prenotazione. Quale metodo usa?", "El navegador quiere guardar una reserva nueva. ¿Qué método usa?"],
+      o: [["GET", "GET"], ["POST", "POST"], ["DELETE", "DELETE"]], c: 1,
+      e: ["Giusto: POST crea, come INSERT in SQL. GET legge, DELETE cancella.", "Correcto: POST crea, como INSERT en SQL. GET lee, DELETE borra."] },
+    { q: ["Il server risponde 400. Cosa significa?", "El servidor responde 400. ¿Qué significa?"],
+      o: [["Tutto perfetto", "Todo perfecto"], ["I dati inviati non vanno bene (es. 30 persone, nome vuoto)", "Los datos enviados no están bien (ej. 30 personas, nombre vacío)"], ["Il sito è stato cancellato", "El sitio fue borrado"]], c: 1,
+      e: ["Esatto: 4xx = errore di chi chiede, 5xx = errore del server.", "Exacto: 4xx = error de quien pide, 5xx = error del servidor."] },
+    { q: ["Dove va messa la password del database?", "¿Dónde va la contraseña de la base de datos?"],
+      o: [["Nel JavaScript della pagina, così è comoda", "En el JavaScript de la página, así es cómodo"], ["Sul server, in un file .env che non si pubblica mai", "En el servidor, en un archivo .env que nunca se publica"], ["Nel titolo della pagina", "En el título de la página"]], c: 1,
+      e: ["Perfetto: tutto quello che sta nel browser lo può leggere chiunque con F12.", "Perfecto: todo lo que está en el navegador lo puede leer cualquiera con F12."] }
+  ]
+};
+
+let clickCount = 0, quantity = 1;
+const UNIT = 8;
+function renderTotal() {
+  document.getElementById('counter-val').textContent = quantity;
+  const tot = (quantity * UNIT).toFixed(2).replace('.', ',');
+  document.getElementById('total-price').textContent = tr('Totale: ', 'Total: ') + tot + ' €';
+}
+function renderClick() {
+  if (!clickCount) return;
+  const el = document.getElementById('demo-msg');
+  el.textContent = tr(`🎉 Bravissimo Riccardo! Hai attivato JavaScript (clic n° ${clickCount})`, `🎉 ¡Excelente Ricardo! Activaste JavaScript (clic n° ${clickCount})`);
+  el.style.color = '#059669';
+}
+let lastValidation = null;
+function validate() {
+  const name = document.getElementById('val-name').value.trim();
+  const email = document.getElementById('val-email').value.trim();
+  const phone = document.getElementById('val-phone').value.trim();
+  if (!name) lastValidation = ['err', '❌ Errore: il nome non può essere vuoto.', '❌ Error: el nombre no puede estar vacío.'];
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) lastValidation = ['err', '❌ Errore: inserisci un\'email valida (es. nome@dominio.it).', '❌ Error: ingresa un email válido (ej. nombre@dominio.com).'];
+  else if (phone && !/^\+?[\d\s]{7,16}$/.test(phone)) lastValidation = ['err', '❌ Errore: il telefono può contenere solo numeri, spazi e il +.', '❌ Error: el teléfono solo puede tener números, espacios y el +.'];
+  else lastValidation = ['ok', `✅ Dati perfetti! In un sito vero ora il modulo partirebbe verso il server con: ${name} | ${email}`, `✅ ¡Datos correctos! En un sitio real ahora el formulario saldría hacia el servidor con: ${name} | ${email}`];
+  renderValidation();
+}
+function renderValidation() {
+  if (!lastValidation) return;
+  const r = document.getElementById('val-result');
+  r.hidden = false;
+  const ok = lastValidation[0] === 'ok';
+  r.style.background = ok ? '#d1fae5' : '#fee2e2'; r.style.color = ok ? '#065f46' : '#991b1b';
+  r.style.border = '1px solid ' + (ok ? '#a7f3d0' : '#fecaca');
+  r.textContent = tr(lastValidation[1], lastValidation[2]);
+}
+
+
+/* ---------- Simulatore backend (API finta della pizzeria) ---------- */
+const API_KEY = 'riccardo_l3_api_v1';
+const API_DEFAULT = () => ({
+  menu: [{ id: 1, pizza: 'Margherita', prezzo: 8 }, { id: 2, pizza: 'Diavola', prezzo: 9.5 }, { id: 3, pizza: 'Quattro Formaggi', prezzo: 10 }],
+  pren: [{ id: 1, cliente: 'Marco Rossi', data: '2026-12-18', persone: 2 }, { id: 2, cliente: 'Giulia Bianchi', data: '2026-12-19', persone: 6 }],
+  next: 3
+});
+let api = store.get(API_KEY, null);
+if (!api || !Array.isArray(api.pren)) api = API_DEFAULT();
+let apiLast = null, apiBusy = false;
+const API_PRESETS = [
+  ['📋', 'Leggi il menu', 'Leer el menú', 'GET', '/api/menu', ''],
+  ['📅', 'Vedi prenotazioni', 'Ver reservas', 'GET', '/api/prenotazioni', ''],
+  ['➕', 'Nuova prenotazione', 'Nueva reserva', 'POST', '/api/prenotazioni', '{\n  "cliente": "Riccardo",\n  "data": "2026-12-20",\n  "persone": 4\n}'],
+  ['🚫', 'Prenota per 30', 'Reservar para 30', 'POST', '/api/prenotazioni', '{\n  "cliente": "Gita aziendale",\n  "data": "2026-12-21",\n  "persone": 30\n}'],
+  ['✏️', 'Modifica la n° 1', 'Modificar la n° 1', 'PUT', '/api/prenotazioni/1', '{\n  "persone": 3\n}'],
+  ['🗑️', 'Cancella la n° 1', 'Borrar la n° 1', 'DELETE', '/api/prenotazioni/1', ''],
+  ['🔒', 'Area admin', 'Área admin', 'GET', '/api/admin', ''],
+  ['💥', 'Errore del server', 'Error del servidor', 'GET', '/api/errore', '']
+];
+const STATUS_TXT = { 200: 'OK', 201: 'Created', 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found', 500: 'Internal Server Error' };
+function validaPren(b, parziale) {
+  const L = [];
+  if (!parziale || 'cliente' in b) { if (typeof b.cliente !== 'string' || !b.cliente.trim()) return ['Il campo "cliente" è obbligatorio', 'El campo "cliente" es obligatorio']; }
+  if (!parziale || 'data' in b) { if (typeof b.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.data)) return ['"data" deve avere il formato AAAA-MM-GG (es. 2026-12-20)', '"data" debe tener el formato AAAA-MM-DD (ej. 2026-12-20)']; }
+  if (!parziale || 'persone' in b) { if (!Number.isInteger(b.persone) || b.persone < 1 || b.persone > 12) return ['"persone" deve essere un numero da 1 a 12', '"persone" debe ser un número de 1 a 12']; }
+  return L.length ? L : null;
+}
+/* Il "server": riceve metodo, indirizzo e corpo; restituisce stato, JSON e i passi spiegati */
+function apiServer(method, url, bodyText) {
+  const log = [[`Ho ricevuto la richiesta ${method} ${url}`, `Recibí el pedido ${method} ${url}`]];
+  const out = (status, json, db) => ({ status, json, log, db: !!db });
+  let body = null;
+  if (method === 'POST' || method === 'PUT') {
+    try { body = JSON.parse(bodyText || ''); } catch (e) {
+      log.push(['Ho provato a leggere il JSON ma non è valido (manca una virgola o una virgoletta?)', 'Intenté leer el JSON pero no es válido (¿falta una coma o una comilla?)']);
+      return out(400, { errore: 'JSON non valido' });
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) { log.push(['Il corpo deve essere un oggetto { ... }', 'El cuerpo debe ser un objeto { ... }']); return out(400, { errore: 'JSON non valido' }); }
+    log.push(['Ho letto i dati JSON inviati', 'Leí los datos JSON enviados']);
+  }
+  const path = url.trim().replace(/\/+$/, '') || '/';
+  let m;
+  if (path === '/api/menu' && method === 'GET') {
+    log.push(['Ho chiesto al database: SELECT * FROM menu;', 'Le pedí a la base: SELECT * FROM menu;']);
+    log.push([`Rispondo 200 con ${api.menu.length} pizze`, `Respondo 200 con ${api.menu.length} pizzas`]);
+    return out(200, api.menu, true);
+  }
+  if (path === '/api/prenotazioni' && method === 'GET') {
+    log.push(['Ho chiesto al database: SELECT * FROM prenotazioni;', 'Le pedí a la base: SELECT * FROM prenotazioni;']);
+    log.push([`Rispondo 200 con ${api.pren.length} prenotazioni`, `Respondo 200 con ${api.pren.length} reservas`]);
+    return out(200, api.pren, true);
+  }
+  if (path === '/api/prenotazioni' && method === 'POST') {
+    const err = validaPren(body, false);
+    if (err) {
+      log.push([`Ho ricontrollato i dati: ${err[0]}`, `Volví a controlar los datos: ${err[1]}`]);
+      log.push(['Non salvo niente e rispondo 400 (errore di chi ha chiesto)', 'No guardo nada y respondo 400 (error de quien pidió)']);
+      return out(400, { errore: err[0] });
+    }
+    log.push(['Ho ricontrollato i dati: tutto in regola ✓', 'Volví a controlar los datos: todo en regla ✓']);
+    const nuova = { id: api.next++, cliente: body.cliente.trim(), data: body.data, persone: body.persone };
+    api.pren.push(nuova);
+    log.push([`Ho salvato: INSERT INTO prenotazioni VALUES (${nuova.id}, '${nuova.cliente}', '${nuova.data}', ${nuova.persone});`, `Guardé: INSERT INTO prenotazioni VALUES (${nuova.id}, '${nuova.cliente}', '${nuova.data}', ${nuova.persone});`]);
+    log.push([`Rispondo 201 (creato) con la prenotazione n° ${nuova.id}`, `Respondo 201 (creado) con la reserva n° ${nuova.id}`]);
+    return out(201, nuova, true);
+  }
+  if ((m = /^\/api\/prenotazioni\/(\d+)$/.exec(path))) {
+    const id = Number(m[1]), idx = api.pren.findIndex(p => p.id === id);
+    if (method === 'GET' || method === 'PUT' || method === 'DELETE') {
+      log.push([`Ho cercato nel database: SELECT * FROM prenotazioni WHERE id = ${id};`, `Busqué en la base: SELECT * FROM prenotazioni WHERE id = ${id};`]);
+      if (idx < 0) { log.push([`Non esiste una prenotazione n° ${id}: rispondo 404`, `No existe una reserva n° ${id}: respondo 404`]); return out(404, { errore: `Prenotazione ${id} non trovata` }, true); }
+      if (method === 'GET') { log.push(['Trovata! Rispondo 200', '¡Encontrada! Respondo 200']); return out(200, api.pren[idx], true); }
+      if (method === 'DELETE') {
+        api.pren.splice(idx, 1);
+        log.push([`Ho cancellato: DELETE FROM prenotazioni WHERE id = ${id};`, `Borré: DELETE FROM prenotazioni WHERE id = ${id};`]);
+        log.push(['Rispondo 200: cancellata', 'Respondo 200: borrada']);
+        return out(200, { cancellata: id }, true);
+      }
+      const err = validaPren(body, true);
+      if (err) { log.push([`Ho ricontrollato i dati: ${err[0]}`, `Volví a controlar los datos: ${err[1]}`]); return out(400, { errore: err[0] }, true); }
+      const p = api.pren[idx];
+      ['cliente', 'data', 'persone'].forEach(k => { if (k in body) p[k] = k === 'cliente' ? body[k].trim() : body[k]; });
+      log.push([`Ho modificato: UPDATE prenotazioni SET ... WHERE id = ${id};`, `Modifiqué: UPDATE prenotazioni SET ... WHERE id = ${id};`]);
+      log.push(['Rispondo 200 con la prenotazione aggiornata', 'Respondo 200 con la reserva actualizada']);
+      return out(200, p, true);
+    }
+  }
+  if (path === '/api/admin') {
+    log.push(['Ho controllato: questa richiesta non ha fatto il login', 'Controlé: este pedido no inició sesión']);
+    log.push(['Non mostro niente e rispondo 401', 'No muestro nada y respondo 401']);
+    return out(401, { errore: 'Serve il login per entrare qui' });
+  }
+  if (path === '/api/errore') {
+    log.push(['Il mio codice ha un bug e si è bloccato 💥', 'Mi código tiene un error y se trabó 💥']);
+    log.push(['Rispondo 500: è colpa del server, non tua', 'Respondo 500: es culpa del servidor, no tuya']);
+    return out(500, { errore: 'Errore interno del server' });
+  }
+  log.push([`Non conosco nessuna rotta ${method} ${path}: rispondo 404`, `No conozco ninguna ruta ${method} ${path}: respondo 404`]);
+  return out(404, { errore: 'Rotta non trovata' });
+}
+function apiRenderPresets() {
+  const box = document.getElementById('api-presets'); if (!box) return;
+  box.innerHTML = API_PRESETS.map((p, i) => `<button type="button" class="sql-chip-btn api-chip" data-preset="${i}">${p[0]} ${esc(tr(p[1], p[2]))}</button>`).join('');
+}
+function apiSyncBody() {
+  const meth = document.getElementById('api-method').value, ta = document.getElementById('api-body');
+  const needs = meth === 'POST' || meth === 'PUT';
+  ta.disabled = !needs; ta.classList.toggle('off', !needs);
+  ta.placeholder = needs ? '{ ... }' : tr('GET e DELETE non mandano dati: basta l\'indirizzo', 'GET y DELETE no mandan datos: alcanza con la dirección');
+}
+function apiRenderDb() {
+  const t = document.getElementById('api-db'); if (!t) return;
+  let h = '<thead><tr><th>ID</th><th>CLIENTE</th><th>DATA</th><th>PERSONE</th></tr></thead><tbody>';
+  if (!api.pren.length) h += `<tr><td colspan="4" style="text-align:center;color:#64748b">${tr('(nessuna prenotazione)', '(ninguna reserva)')}</td></tr>`;
+  api.pren.forEach(p => { h += `<tr${apiLast && apiLast.json && apiLast.json.id === p.id && apiLast.status < 300 ? ' class="api-hl"' : ''}><td>${p.id}</td><td>${esc(p.cliente)}</td><td>${esc(p.data)}</td><td>${p.persone}</td></tr>`; });
+  t.innerHTML = h + '</tbody>';
+}
+function apiRenderResult() {
+  if (!apiLast) return;
+  const st = document.getElementById('api-status'), r = apiLast;
+  const cls = r.status < 300 ? 'ok' : r.status < 500 ? (r.status === 400 ? 'warn' : 'bad') : 'crash';
+  st.className = 'api-status ' + cls;
+  st.textContent = r.status + ' ' + STATUS_TXT[r.status];
+  document.getElementById('api-json').textContent = JSON.stringify(r.json, null, 2);
+  document.getElementById('api-log').innerHTML = r.log.map(l => `<li>${esc(tr(l[0], l[1]))}</li>`).join('');
+}
+function apiSend() {
+  if (apiBusy) return;
+  const method = document.getElementById('api-method').value;
+  const url = document.getElementById('api-url').value;
+  const res = apiServer(method, url, document.getElementById('api-body').value);
+  store.set(API_KEY, api);
+  apiBusy = true;
+  const btn = document.getElementById('api-send'); btn.disabled = true;
+  const nodes = [...document.querySelectorAll('#api-flow .api-node')], wires = [...document.querySelectorAll('#api-flow .api-wire')];
+  [...nodes, ...wires].forEach(x => x.classList.remove('on', 'back', 'ok', 'bad'));
+  document.getElementById('api-status').className = 'api-status wait';
+  document.getElementById('api-status').textContent = tr('⏳ In viaggio…', '⏳ Viajando…');
+  const steps = [() => nodes[0].classList.add('on'), () => wires[0].classList.add('on'), () => nodes[1].classList.add('on')];
+  if (res.db) steps.push(() => wires[1].classList.add('on'), () => nodes[2].classList.add('on'), () => wires[1].classList.add('back'));
+  steps.push(() => wires[0].classList.add('back'), () => nodes[0].classList.add(res.status < 400 ? 'ok' : 'bad'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  steps.forEach((f, i) => setTimeout(f, reduce ? 0 : i * 230));
+  setTimeout(() => { apiLast = res; apiRenderResult(); apiRenderDb(); apiBusy = false; btn.disabled = false; }, reduce ? 0 : steps.length * 230 + 120);
+}
+function apiInit() {
+  apiRenderPresets();
+  document.getElementById('api-presets').addEventListener('click', e => {
+    const b = e.target.closest('[data-preset]'); if (!b) return;
+    const p = API_PRESETS[+b.dataset.preset];
+    document.getElementById('api-method').value = p[3];
+    document.getElementById('api-url').value = p[4];
+    document.getElementById('api-body').value = p[5];
+    apiSyncBody();
+    document.querySelectorAll('.api-chip').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  document.getElementById('api-method').addEventListener('change', apiSyncBody);
+  document.getElementById('api-send').addEventListener('click', apiSend);
+  document.getElementById('api-url').addEventListener('keydown', e => { if (e.key === 'Enter') apiSend(); });
+  document.getElementById('api-reset').addEventListener('click', () => {
+    if (!confirm(tr('Ripristinare i dati di esempio del server?', '¿Restablecer los datos de ejemplo del servidor?'))) return;
+    api = API_DEFAULT(); store.set(API_KEY, api); apiLast = null;
+    document.getElementById('api-status').className = 'api-status'; document.getElementById('api-status').textContent = '—';
+    document.getElementById('api-json').textContent = ''; document.getElementById('api-log').innerHTML = '';
+    apiRenderDb();
+  });
+  apiSyncBody(); apiRenderDb();
+}
+
+PAGE.init = () => {
+  apiInit();
+  document.getElementById('btn-demo-click').addEventListener('click', () => { clickCount++; renderClick(); });
+  document.getElementById('btn-toggle-theme').addEventListener('click', () => document.getElementById('theme-box').classList.toggle('dark'));
+  document.getElementById('btn-minus').addEventListener('click', () => { quantity = Math.max(1, quantity - 1); renderTotal(); });
+  document.getElementById('btn-plus').addEventListener('click', () => { quantity = Math.min(20, quantity + 1); renderTotal(); });
+  document.getElementById('btn-validate').addEventListener('click', validate);
+};
+PAGE.onLang = () => { renderTotal(); renderClick(); renderValidation(); apiRenderPresets(); apiSyncBody(); apiRenderResult(); apiRenderDb(); };
+
+/* ---------- Riassunti di fine capitolo (popup) ---------- */
+PAGE.summary = {
+  0: { icon: '📜',
+    it: { title: 'Da statico a dinamico', points: ['JavaScript (1995) rende la pagina <strong>viva</strong> senza ricaricarla.', '<strong>Variabile</strong>: una scatola con un nome (<code>let prezzo = 8;</code>).', '<strong>Funzione</strong>: istruzioni con un nome; <strong>condizione</strong>: <code>if / else</code>.', 'Il <strong>DOM</strong> è la pagina vista da JavaScript: trovi un elemento e lo cambi.'], keys: ['let', 'function', 'if / else', 'DOM', 'getElementById'], tip: 'Se il codice si rompe, apri F12 → <strong>Console</strong>: l\'errore ti dice la riga esatta.' },
+    es: { title: 'De estático a dinámico', points: ['JavaScript (1995) hace la página <strong>viva</strong> sin recargarla.', '<strong>Variable</strong>: una caja con un nombre (<code>let prezzo = 8;</code>).', '<strong>Función</strong>: instrucciones con un nombre; <strong>condición</strong>: <code>if / else</code>.', 'El <strong>DOM</strong> es la página vista desde JavaScript: encuentras un elemento y lo cambias.'], keys: ['let', 'function', 'if / else', 'DOM', 'getElementById'], tip: 'Si el código se rompe, abre F12 → <strong>Consola</strong>: el error te dice la línea exacta.' } },
+  1: { icon: '🖱️',
+    it: { title: 'Gli eventi', points: ['La formula di JavaScript: <strong>quando succede X (evento), fai Y (funzione)</strong>.', 'Modo semplice: <code>onclick</code> nell\'HTML. Modo professionale: <code>addEventListener</code>.', 'Eventi più usati: <code>click</code>, <code>input</code>, <code>submit</code>, <code>scroll</code>.', '<code>input</code> si attiva a ogni lettera: perfetto per anteprime dal vivo.'], keys: ['Evento', 'click', 'input', 'submit', 'addEventListener'], tip: 'Tieni separati HTML (struttura) e JavaScript (comportamento): il codice resta ordinato.' },
+    es: { title: 'Los eventos', points: ['La fórmula de JavaScript: <strong>cuando pasa X (evento), haz Y (función)</strong>.', 'Forma simple: <code>onclick</code> en el HTML. Forma profesional: <code>addEventListener</code>.', 'Eventos más usados: <code>click</code>, <code>input</code>, <code>submit</code>, <code>scroll</code>.', '<code>input</code> se activa con cada letra: perfecto para vistas previas en vivo.'], keys: ['Evento', 'click', 'input', 'submit', 'addEventListener'], tip: 'Mantén separados HTML (estructura) y JavaScript (comportamiento): el código queda ordenado.' } },
+  2: { icon: '🌓',
+    it: { title: 'Dark mode e carrello', points: ['Il CSS prepara due aspetti; JavaScript aggiunge o toglie una classe con <code>classList.toggle()</code>.', 'Il contatore usa una variabile (<code>quantita</code>) e aggiorna il testo a ogni clic.', '<code>Math.max(1, ...)</code> e <code>Math.min(10, ...)</code> mettono un minimo e un massimo.', '<code>toFixed(2)</code> mostra sempre 2 decimali nei prezzi.'], keys: ['classList.toggle', 'Variabile', 'Math.max', 'toFixed'], tip: 'Regola d\'oro: il CSS decide <em>come appare</em>, JavaScript decide <em>quando</em>.' },
+    es: { title: 'Modo oscuro y carrito', points: ['El CSS prepara dos aspectos; JavaScript agrega o quita una clase con <code>classList.toggle()</code>.', 'El contador usa una variable (<code>quantita</code>) y actualiza el texto en cada clic.', '<code>Math.max(1, ...)</code> y <code>Math.min(10, ...)</code> ponen un mínimo y un máximo.', '<code>toFixed(2)</code> muestra siempre 2 decimales en los precios.'], keys: ['classList.toggle', 'Variable', 'Math.max', 'toFixed'], tip: 'Regla de oro: el CSS decide <em>cómo se ve</em>, JavaScript decide <em>cuándo</em>.' } },
+  3: { icon: '📋',
+    it: { title: 'Validare i form', points: ['JavaScript intercetta il <code>submit</code> e controlla i campi prima dell\'invio.', '<code>evento.preventDefault()</code> blocca l\'invio se qualcosa non va.', 'Attributi HTML utili: <code>required</code>, <code>type="email"</code>, <code>minlength</code>.', 'La validazione nel browser <strong>aiuta l\'utente</strong>; il server deve comunque ricontrollare.'], keys: ['submit', 'preventDefault', 'required', 'type="email"', 'trim()'], tip: 'Messaggi d\'errore gentili e precisi: "Email non valida" è meglio di "Errore".' },
+    es: { title: 'Validar formularios', points: ['JavaScript intercepta el <code>submit</code> y controla los campos antes del envío.', '<code>evento.preventDefault()</code> bloquea el envío si algo no está bien.', 'Atributos HTML útiles: <code>required</code>, <code>type="email"</code>, <code>minlength</code>.', 'La validación en el navegador <strong>ayuda al usuario</strong>; el servidor igual debe volver a controlar.'], keys: ['submit', 'preventDefault', 'required', 'type="email"', 'trim()'], tip: 'Mensajes de error amables y precisos: "Email no válido" es mejor que "Error".' } },
+  4: { icon: '🖥️',
+    it: { title: 'Il backend da zero', points: ['<strong>Frontend</strong> = sala (nel browser). <strong>Backend</strong> = cucina (sul server). <strong>Database</strong> = dispensa.', 'Il browser manda una <strong>richiesta</strong> (GET, POST, PUT, DELETE) e il server risponde con un <strong>codice</strong> e dati <strong>JSON</strong>.', 'Codici: <strong>200/201</strong> tutto ok, <strong>400</strong> dati sbagliati, <strong>401</strong> serve il login, <strong>404</strong> non esiste, <strong>500</strong> errore del server.', 'Nel browser si usa <code>fetch()</code>; il server si può scrivere in JavaScript con <strong>Node.js + Express</strong> (o in PHP, Python).', 'Sicurezza: ricontrolla tutto sul server, password con hash, segreti nel file <code>.env</code>, sempre HTTPS.'], keys: ['Frontend', 'Backend', 'API', 'GET / POST', 'JSON', 'Status 200 / 404', 'fetch()', 'Node.js'], tip: 'Tutto quello che sta nel browser lo può vedere chiunque con F12: <strong>regole e segreti vanno sempre sul server</strong>.' },
+    es: { title: 'El backend desde cero', points: ['<strong>Frontend</strong> = salón (en el navegador). <strong>Backend</strong> = cocina (en el servidor). <strong>Base de datos</strong> = despensa.', 'El navegador manda un <strong>pedido</strong> (GET, POST, PUT, DELETE) y el servidor responde con un <strong>código</strong> y datos <strong>JSON</strong>.', 'Códigos: <strong>200/201</strong> todo bien, <strong>400</strong> datos incorrectos, <strong>401</strong> hace falta login, <strong>404</strong> no existe, <strong>500</strong> error del servidor.', 'En el navegador se usa <code>fetch()</code>; el servidor se puede escribir en JavaScript con <strong>Node.js + Express</strong> (o en PHP, Python).', 'Seguridad: vuelve a controlar todo en el servidor, contraseñas con hash, secretos en el archivo <code>.env</code>, siempre HTTPS.'], keys: ['Frontend', 'Backend', 'API', 'GET / POST', 'JSON', 'Status 200 / 404', 'fetch()', 'Node.js'], tip: 'Todo lo que está en el navegador lo puede ver cualquiera con F12: <strong>las reglas y los secretos van siempre en el servidor</strong>.' } }
+};
+
+  </script>
+</body>
+</html>
